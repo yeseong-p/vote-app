@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>파타 회식</title>
+    <style>
+:root {
+    --bg:         #f0f2f5;
+    --card:       #ffffff;
+    --border:     #e4e7eb;
+    --text:       #111827;
+    --muted:      #6b7280;
+    --attend:     #059669;
+    --attend-bg:  #ecfdf5;
+    --absent:     #dc2626;
+    --absent-bg:  #fef2f2;
+    --ho:         #059669;
+    --ho-bg:      #ecfdf5;
+    --buho:       #ea580c;
+    --buho-bg:    #fff7ed;
+    --primary:    #4f46e5;
+    --none:       #9ca3af;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI',
+                 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+/* ── HEADER ───────────────────────────────────────── */
+.site-header {
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    color: #fff;
+    text-align: center;
+    padding: 40px 20px 32px;
+}
+.site-header .emoji { font-size: 48px; line-height: 1; margin-bottom: 12px; }
+.site-header h1 {
+    font-size: clamp(20px, 5vw, 26px);
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 12px;
+}
+.header-meta { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.header-meta span {
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 20px;
+    padding: 4px 13px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+/* ── LAYOUT ───────────────────────────────────────── */
+.container {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 0 14px 48px;
+}
+
+/* ── TAB NAV ──────────────────────────────────────── */
+.tab-nav {
+    display: flex;
+    background: var(--card);
+    border-radius: 14px;
+    padding: 5px;
+    margin: 16px 0 14px;
+    gap: 4px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+}
+.tab-btn {
+    flex: 1;
+    padding: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    color: var(--muted);
+    background: none;
+    transition: all .18s;
+}
+.tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(79,70,229,.3);
+}
+.tab-pane         { display: none; }
+.tab-pane.active  { display: block; }
+
+/* ── STATS ROW ────────────────────────────────────── */
+.stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+}
+.stat-card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 14px 8px;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+}
+.stat-num { font-size: 30px; font-weight: 800; line-height: 1; }
+.stat-lbl { font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 500; }
+.stat-card.attend .stat-num { color: var(--attend); }
+.stat-card.absent  .stat-num { color: var(--absent); }
+.stat-card.none    .stat-num { color: var(--none); }
+
+/* ── ROSTER / MENU CARD ───────────────────────────── */
+.roster-card,
+.menu-card {
+    background: var(--card);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -2px rgba(0,0,0,.1);
+    margin-bottom: 14px;
+}
+.roster-head {
+    display: flex;
+    align-items: center;
+    padding: 11px 16px;
+    border-bottom: 2px solid var(--border);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: #fafafa;
+}
+.roster-head .col-name { flex: 1; }
+.roster-head .col-btns { width: 142px; text-align: center; }
+
+/* ── ROSTER ROW ───────────────────────────────────── */
+.roster-row {
+    display: flex;
+    align-items: center;
+    padding: 9px 16px;
+    border-bottom: 1px solid var(--border);
+    transition: background .12s;
+}
+.roster-row:last-child { border-bottom: none; }
+.roster-row:hover { background: #f9fafb; }
+.roster-row.v-attend { background: #f0fdf4; }
+.roster-row.v-absent  { background: #fff5f5; }
+.roster-row.v-ho      { background: #f0fdf4; }
+.roster-row.v-buho    { background: #fff7ed; }
+.voter-name { flex: 1; font-weight: 600; font-size: 15px; }
+
+/* ── VOTE BUTTONS ─────────────────────────────────── */
+.btn-pair { display: flex; gap: 6px; }
+
+.vbtn {
+    width: 66px;
+    padding: 7px 0;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 8px;
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    transition: all .15s;
+    text-align: center;
+    user-select: none;
+}
+
+/* 참석 */
+.vbtn.attend         { background:#fff; color:var(--attend); border-color:#6ee7b7; }
+.vbtn.absent          { background:#fff; color:var(--absent);  border-color:#fca5a5; }
+.vbtn.attend.on       { background:var(--attend); color:#fff; border-color:var(--attend); box-shadow:0 2px 8px rgba(5,150,105,.3); }
+.vbtn.absent.on        { background:var(--absent);  color:#fff; border-color:var(--absent);  box-shadow:0 2px 8px rgba(220,38,38,.3); }
+
+/* 메뉴 */
+.vbtn.ho             { background:#fff; color:var(--ho);   border-color:#6ee7b7; }
+.vbtn.buho           { background:#fff; color:var(--buho); border-color:#fdba74; }
+.vbtn.ho.on          { background:var(--ho);   color:#fff; border-color:var(--ho);   box-shadow:0 2px 8px rgba(5,150,105,.3); }
+.vbtn.buho.on        { background:var(--buho); color:#fff; border-color:var(--buho); box-shadow:0 2px 8px rgba(234,88,12,.3); }
+
+.vbtn.off { opacity: 0.3; }
+.vbtn:disabled { cursor: not-allowed; opacity: 0.45; }
+
+/* ── MENU COUNT BUTTONS ───────────────────────────── */
+.menu-vote-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    padding: 18px 16px;
+}
+.menu-count-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 22px 8px 18px;
+    border-radius: 14px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: all .2s;
+    gap: 6px;
+    user-select: none;
+}
+.menu-count-btn .mc-emoji { font-size: 28px; line-height: 1; }
+.menu-count-btn .mc-label { font-size: 14px; font-weight: 700; }
+.menu-count-btn .mc-num   { font-size: 38px; font-weight: 800; line-height: 1.1; }
+.menu-count-btn.ho   { background: var(--ho-bg);   color: var(--ho);   border-color: #a7f3d0; }
+.menu-count-btn.buho { background: var(--buho-bg); color: var(--buho); border-color: #fdba74; }
+.menu-count-btn.ho:not(:disabled):hover   { background: var(--ho);   color: #fff; border-color: var(--ho);   box-shadow: 0 4px 14px rgba(5,150,105,.3); transform: translateY(-2px); }
+.menu-count-btn.buho:not(:disabled):hover { background: var(--buho); color: #fff; border-color: var(--buho); box-shadow: 0 4px 14px rgba(234,88,12,.3);  transform: translateY(-2px); }
+.menu-count-btn:active { transform: translateY(0) !important; }
+.menu-count-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ── MENU CARD HEADER ─────────────────────────────── */
+.menu-card-header {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 2px solid var(--border);
+    background: #fafafa;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.menu-title {
+    font-size: 15px;
+    font-weight: 700;
+    flex: 1;
+    min-width: 0;
+}
+.menu-mini-stats { display: flex; gap: 10px; font-size: 12px; font-weight: 600; }
+.ms-ho   { color: var(--ho); }
+.ms-buho { color: var(--buho); }
+.ms-none { color: var(--none); }
+
+.delete-btn {
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1.5px solid #fca5a5;
+    border-radius: 6px;
+    background: #fff;
+    color: var(--absent);
+    cursor: pointer;
+    transition: all .15s;
+    flex-shrink: 0;
+}
+.delete-btn:hover { background: var(--absent); color: #fff; border-color: var(--absent); }
+
+/* ── ADD MENU CARD ────────────────────────────────── */
+.add-menu-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -2px rgba(0,0,0,.1);
+}
+.add-menu-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+}
+.add-menu-row { display: flex; gap: 8px; }
+.menu-input {
+    flex: 1;
+    padding: 11px 14px;
+    font-size: 15px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    outline: none;
+    transition: border-color .2s;
+}
+.menu-input:focus { border-color: var(--primary); }
+.add-btn {
+    padding: 11px 16px;
+    font-size: 14px;
+    font-weight: 700;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all .15s;
+}
+.add-btn:hover { background: #4338ca; box-shadow: 0 2px 8px rgba(79,70,229,.3); }
+.add-btn:disabled { opacity: .55; cursor: not-allowed; }
+
+/* ── EMPTY / LOADING ──────────────────────────────── */
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    background: var(--card);
+    border-radius: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+}
+.empty-state .big   { font-size: 40px; margin-bottom: 8px; }
+.empty-state .title { font-weight: 600; font-size: 15px; color: var(--text); margin-bottom: 4px; }
+.empty-state .desc  { font-size: 13px; }
+
+.loading-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 44px 20px;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 14px;
+}
+.spinner {
+    width: 20px; height: 20px;
+    border: 2.5px solid var(--border);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    flex-shrink: 0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── STATUS BAR ───────────────────────────────────── */
+.status-bar {
+    text-align: right;
+    font-size: 11px;
+    color: var(--muted);
+    padding: 7px 14px;
+    border-top: 1px solid var(--border);
+    background: #fafafa;
+}
+
+/* ── TOAST ────────────────────────────────────────── */
+.toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(70px);
+    background: #111827;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+    z-index: 999;
+    pointer-events: none;
+    max-width: 88vw;
+    text-align: center;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 360px) {
+    .vbtn { width: 58px; font-size: 11px; }
+    .roster-head .col-btns { width: 128px; }
+}
+    </style>
+</head>
+<body>
+
+<header class="site-header">
+    <div class="emoji" id="hEmoji">🍽️</div>
+    <h1 id="hTitle"></h1>
+    <div class="header-meta">
+        <span id="hDate"></span>
+        <span id="hPlace"></span>
+    </div>
+</header>
+
+<main class="container">
+
+    <!-- 탭 네비게이션 -->
+    <div class="tab-nav">
+        <button class="tab-btn active" id="tabBtn-attendance" onclick="switchTab('attendance')">📋 참석 여부</button>
+        <button class="tab-btn"        id="tabBtn-menu"       onclick="switchTab('menu')">🍴 메뉴 선정</button>
+    </div>
+
+    <!-- ══════════ 참석 여부 탭 ══════════ -->
+    <div id="tab-attendance" class="tab-pane active">
+
+        <div class="add-menu-card">
+            <div class="add-menu-label">사람 추가</div>
+            <div class="add-menu-row">
+                <input class="menu-input" id="personInput" type="text"
+                       placeholder="이름 입력" maxlength="20" autocomplete="off" />
+                <button class="add-btn" id="addPersonBtn">+ 추가</button>
+            </div>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-card attend"><div class="stat-num" id="statAttend">–</div><div class="stat-lbl">참여</div></div>
+            <div class="stat-card absent"> <div class="stat-num" id="statAbsent">–</div><div class="stat-lbl">불참</div></div>
+            <div class="stat-card none">  <div class="stat-num" id="statNone">–</div>  <div class="stat-lbl">미응답</div></div>
+        </div>
+
+        <div class="roster-card" id="rosterCard">
+            <div class="roster-head">
+                <span class="col-name">이름</span>
+                <span class="col-btns">참여 &nbsp;/&nbsp; 불참</span>
+            </div>
+            <div class="loading-row" id="attLoading">
+                <div class="spinner"></div> 불러오는 중…
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ══════════ 메뉴 선정 탭 ══════════ -->
+    <div id="tab-menu" class="tab-pane">
+
+        <div class="add-menu-card">
+            <div class="add-menu-label">메뉴 추가</div>
+            <div class="add-menu-row">
+                <input class="menu-input" id="menuInput" type="text"
+                       placeholder="메뉴 이름 (예: 삼겹살)" maxlength="30" autocomplete="off" />
+                <button class="add-btn" id="addMenuBtn">+ 메뉴 추가</button>
+            </div>
+        </div>
+
+        <div id="menuList">
+            <div class="loading-row">
+                <div class="spinner"></div> 불러오는 중…
+            </div>
+        </div>
+
+    </div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================================================================
+   ⚙️  설정
+================================================================ */
+const CONFIG = {
+    API_URL: '',            // GitHub Pages → Apps Script URL / LAN → 빈 문자열
+
+    eventName:  '파타 회식',
+    eventDate:  '2026년 4월 24일 (금)',
+    eventPlace: '장소 미정',
+    eventEmoji: '🍽️',
+
+    refreshInterval: 60000, // SSE fallback 폴링 주기(ms). 0 = 비활성.
+
+    /** 인원 목록은 서버에서 불러옵니다 (people.json) */
+};
+/* ================================================================ */
+
+const API = (CONFIG.API_URL || '/api').replace(/\/$/, '');
+
+// 헤더 초기화
+document.getElementById('hEmoji').textContent = CONFIG.eventEmoji;
+document.getElementById('hTitle').textContent = CONFIG.eventName + ' 참석 투표';
+document.getElementById('hDate').textContent  = '📅 ' + CONFIG.eventDate;
+document.getElementById('hPlace').textContent = '📍 ' + CONFIG.eventPlace;
+document.title = CONFIG.eventName;
+
+/* ──────────────────────────────────────────────────────────────
+   공통 유틸
+────────────────────────────────────────────────────────────── */
+function showToast(msg, ms = 2600) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._tid);
+    t._tid = setTimeout(() => t.classList.remove('show'), ms);
+}
+
+function esc(s) {
+    return String(s)
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ──────────────────────────────────────────────────────────────
+   탭 전환
+────────────────────────────────────────────────────────────── */
+let currentTab = 'attendance';
+let menuLoaded = false;
+
+function switchTab(tab) {
+    document.getElementById('tab-'    + currentTab).classList.remove('active');
+    document.getElementById('tabBtn-' + currentTab).classList.remove('active');
+    currentTab = tab;
+    document.getElementById('tab-'    + tab).classList.add('active');
+    document.getElementById('tabBtn-' + tab).classList.add('active');
+    if (tab === 'menu' && !menuLoaded) { menuLoaded = true; fetchMenus(); }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   참석 여부 탭
+══════════════════════════════════════════════════════════════ */
+let people = [];
+const attState = {};
+
+function updateAttStats() {
+    let a = 0, b = 0, n = 0;
+    people.forEach(name => {
+        if      (attState[name] === '참여') a++;
+        else if (attState[name] === '불참') b++;
+        else                               n++;
+    });
+    document.getElementById('statAttend').textContent = a;
+    document.getElementById('statAbsent').textContent = b;
+    document.getElementById('statNone').textContent   = n;
+}
+
+function buildAttRoster() {
+    document.getElementById('attLoading')?.remove();
+
+    const card = document.getElementById('rosterCard');
+    // 기존 행과 상태바 제거
+    card.querySelectorAll('.roster-row, .status-bar').forEach(el => el.remove());
+
+    people.forEach((name, i) => {
+        const vote = attState[name] || null;
+        const row = document.createElement('div');
+        row.className = 'roster-row' +
+            (vote === '참여' ? ' v-attend' : vote === '불참' ? ' v-absent' : '');
+        row.id = `att-row-${i}`;
+
+        const aCls = vote === '참여' ? 'vbtn attend on'  : vote === '불참' ? 'vbtn attend off' : 'vbtn attend';
+        const bCls = vote === '불참' ? 'vbtn absent on'  : vote === '참여' ? 'vbtn absent off' : 'vbtn absent';
+
+        row.innerHTML = `
+            <span class="voter-name">${esc(name)}</span>
+            <div class="btn-pair">
+                <button class="${aCls}" id="att-a-${i}">✅ 참여</button>
+                <button class="${bCls}" id="att-b-${i}">❌ 불참</button>
+            </div>`;
+        row.querySelector(`#att-a-${i}`).addEventListener('click', () => submitAttVote(name, '참여', i));
+        row.querySelector(`#att-b-${i}`).addEventListener('click', () => submitAttVote(name, '불참', i));
+        card.appendChild(row);
+    });
+
+    const bar = document.createElement('div');
+    bar.className = 'status-bar';
+    bar.id = 'attStatusBar';
+    card.appendChild(bar);
+}
+
+async function fetchAttendance(silent = false) {
+    try {
+        // 인원 목록과 투표 데이터 동시 조회
+        const [pRes, vRes] = await Promise.all([
+            fetch(`${API}?action=getPeople&_t=${Date.now()}`),
+            fetch(`${API}?action=get&_t=${Date.now()}`),
+        ]);
+        const pData = await pRes.json();
+        const vData = await vRes.json();
+
+        if (pData.success) people = pData.people || [];
+        if (vData.success) {
+            people.forEach(n => { attState[n] = null; });
+            (vData.votes || []).forEach(v => {
+                if (people.includes(v.name)) attState[v.name] = v.vote;
+            });
+        }
+        buildAttRoster();
+        updateAttStats();
+        const sb = document.getElementById('attStatusBar');
+        if (sb) sb.textContent = '마지막 업데이트 ' + new Date().toLocaleTimeString('ko-KR');
+    } catch (e) {
+        if (!silent) console.error('fetchAttendance:', e);
+    }
+}
+
+async function submitAttVote(name, vote, idx) {
+    if (attState[name] === vote) return;
+    attState[name] = vote;
+    // 행 즉시 업데이트
+    const row  = document.getElementById(`att-row-${idx}`);
+    const btnA = document.getElementById(`att-a-${idx}`);
+    const btnB = document.getElementById(`att-b-${idx}`);
+    if (row) {
+        row.className = 'roster-row' + (vote === '참여' ? ' v-attend' : ' v-absent');
+        btnA.className = vote === '참여' ? 'vbtn attend on'  : 'vbtn attend off';
+        btnB.className = vote === '불참' ? 'vbtn absent on'  : 'vbtn absent off';
+    }
+    updateAttStats();
+    try {
+        const url  = `${API}?action=vote&name=${encodeURIComponent(name)}&vote=${encodeURIComponent(vote)}&_t=${Date.now()}`;
+        const res  = await fetch(url);
+        const data = await res.json();
+        if (data.success) showToast(`${name} → ${vote}`);
+        else { showToast(`오류: ${data.error || '투표 실패'}`); await fetchAttendance(true); }
+    } catch (e) {
+        showToast('서버 연결에 실패했습니다.');
+        await fetchAttendance(true);
+    }
+}
+
+async function addPerson() {
+    const input = document.getElementById('personInput');
+    const name  = input.value.trim();
+    if (!name) { showToast('이름을 입력해주세요.'); input.focus(); return; }
+    if (name.length < 2) { showToast('이름은 2글자 이상이어야 합니다.'); input.focus(); return; }
+
+    const btn = document.getElementById('addPersonBtn');
+    btn.disabled = true;
+    try {
+        const res  = await fetch(`${API}?action=addPerson&name=${encodeURIComponent(name)}&_t=${Date.now()}`);
+        const data = await res.json();
+        if (data.success) {
+            input.value = '';
+            showToast(`${name} 추가됨`);
+            await fetchAttendance(true);
+        } else {
+            showToast(data.error || '추가 실패');
+        }
+    } catch (e) {
+        showToast('서버 연결에 실패했습니다.');
+    } finally {
+        btn.disabled = false;
+        input.focus();
+    }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   메뉴 선정 탭
+══════════════════════════════════════════════════════════════ */
+let menuItems = [];
+let menuVotes = {};  // { 메뉴명: { ho: number, buho: number } }
+
+async function fetchMenus(silent = false) {
+    try {
+        const res  = await fetch(`${API}?action=getMenus&_t=${Date.now()}`);
+        const data = await res.json();
+        if (data.success) {
+            menuItems = data.items || [];
+            menuVotes = data.votes || {};
+            menuItems.forEach(menu => {
+                if (!menuVotes[menu]) menuVotes[menu] = { ho: 0, buho: 0 };
+            });
+            renderMenuList();
+        }
+    } catch (e) {
+        if (!silent) console.error('fetchMenus:', e);
+    }
+}
+
+function renderMenuList() {
+    const wrap = document.getElementById('menuList');
+    if (menuItems.length === 0) {
+        wrap.innerHTML = `
+            <div class="empty-state">
+                <div class="big">🍴</div>
+                <div class="title">등록된 메뉴가 없습니다</div>
+                <div class="desc">위에서 메뉴를 추가해보세요!</div>
+            </div>`;
+        return;
+    }
+    wrap.innerHTML = menuItems.map(menu => buildMenuCardHtml(menu)).join('');
+}
+
+function buildMenuCardHtml(menu) {
+    const counts = menuVotes[menu] || { ho: 0, buho: 0 };
+
+    return `<div class="menu-card">
+        <div class="menu-card-header">
+            <span class="menu-title">${esc(menu)}</span>
+            <button class="delete-btn"
+                data-action="deleteMenu"
+                data-menu="${esc(menu)}">삭제</button>
+        </div>
+        <div class="menu-vote-row">
+            <button class="menu-count-btn ho"
+                data-action="menuVote"
+                data-menu="${esc(menu)}"
+                data-vote="호">
+                <span class="mc-emoji">👍</span>
+                <span class="mc-label">호</span>
+                <span class="mc-num">${counts.ho}</span>
+            </button>
+            <button class="menu-count-btn buho"
+                data-action="menuVote"
+                data-menu="${esc(menu)}"
+                data-vote="불호">
+                <span class="mc-emoji">👎</span>
+                <span class="mc-label">불호</span>
+                <span class="mc-num">${counts.buho}</span>
+            </button>
+        </div>
+    </div>`;
+}
+
+// 이벤트 위임 — menuList에 한 번만 등록
+document.getElementById('menuList').addEventListener('click', async e => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const { action, menu, vote } = btn.dataset;
+    if (action === 'deleteMenu') await deleteMenu(menu);
+    else if (action === 'menuVote') await submitMenuVote(menu, vote);
+});
+
+async function addMenu() {
+    const input = document.getElementById('menuInput');
+    const menu  = input.value.trim();
+    if (!menu) { showToast('메뉴 이름을 입력해주세요.'); input.focus(); return; }
+
+    const btn = document.getElementById('addMenuBtn');
+    btn.disabled = true;
+    try {
+        const res  = await fetch(`${API}?action=addMenu&menu=${encodeURIComponent(menu)}&_t=${Date.now()}`);
+        const data = await res.json();
+        if (data.success) {
+            input.value = '';
+            showToast(`"${menu}" 추가됨`);
+            await fetchMenus(true);
+        } else {
+            showToast(data.error || '추가 실패');
+        }
+    } catch (e) {
+        showToast('서버 연결에 실패했습니다.');
+    } finally {
+        btn.disabled = false;
+        input.focus();
+    }
+}
+
+async function deleteMenu(menu) {
+    const pw = prompt(`"${menu}" 메뉴를 삭제하려면 패스워드를 입력하세요.`);
+    if (pw === null) return;
+    if (pw !== '패스워드') { showToast('패스워드가 일치하지 않습니다.'); return; }
+    try {
+        const url  = `${API}?action=deleteMenu` +
+                     `&menu=${encodeURIComponent(menu)}` +
+                     `&pw=${encodeURIComponent(pw)}&_t=${Date.now()}`;
+        const res  = await fetch(url);
+        const data = await res.json();
+        if (data.success) {
+            showToast(`"${menu}" 삭제됨`);
+            await fetchMenus(true);
+        } else {
+            showToast(data.error || '삭제 실패');
+        }
+    } catch (e) {
+        showToast('서버 연결에 실패했습니다.');
+    }
+}
+
+async function submitMenuVote(menu, vote) {
+    // 낙관적 업데이트
+    if (!menuVotes[menu]) menuVotes[menu] = { ho: 0, buho: 0 };
+    if (vote === '호')   menuVotes[menu].ho++;
+    else                 menuVotes[menu].buho++;
+    renderMenuList();
+
+    try {
+        const url  = `${API}?action=menuVote` +
+                     `&menu=${encodeURIComponent(menu)}` +
+                     `&vote=${encodeURIComponent(vote)}&_t=${Date.now()}`;
+        const res  = await fetch(url);
+        const data = await res.json();
+        if (data.success) {
+            showToast(`${menu}: ${vote} +1`);
+        } else {
+            showToast(data.error || '투표 실패');
+            await fetchMenus(true);
+        }
+    } catch (e) {
+        showToast('서버 연결에 실패했습니다.');
+        await fetchMenus(true);
+    }
+}
+
+/* ──────────────────────────────────────────────────────────────
+   이벤트 바인딩 & 초기화
+────────────────────────────────────────────────────────────── */
+document.getElementById('addPersonBtn').addEventListener('click', addPerson);
+document.getElementById('personInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addPerson();
+});
+
+document.getElementById('addMenuBtn').addEventListener('click', addMenu);
+document.getElementById('menuInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addMenu();
+});
+
+fetchAttendance();
+if (CONFIG.refreshInterval > 0) {
+    setInterval(() => {
+        fetchAttendance(true);
+        if (menuLoaded) fetchMenus(true);
+    }, CONFIG.refreshInterval);
+}
+
+/* ──────────────────────────────────────────────────────────────
+   실시간 업데이트 (SSE)
+────────────────────────────────────────────────────────────── */
+(function connectSSE() {
+    if (typeof EventSource === 'undefined') return;
+    let es;
+    function open() {
+        try { es = new EventSource(`${API}/events`); } catch (e) { return; }
+        es.addEventListener('update', ev => {
+            let type = '';
+            try { type = (JSON.parse(ev.data) || {}).type || ''; } catch (e) {}
+            if (type === 'menu') {
+                if (menuLoaded) fetchMenus(true);
+            } else {
+                fetchAttendance(true);
+                if (menuLoaded) fetchMenus(true);
+            }
+        });
+        es.onerror = () => {
+            es.close();
+            setTimeout(open, 3000);
+        };
+    }
+    open();
+})();
+</script>
+
+</body>
+</html>

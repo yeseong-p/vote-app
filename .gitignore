@@ -1,0 +1,7 @@
+# Runtime data
+votes.json
+menus.json
+people.json
+
+# Node
+node_modules/
