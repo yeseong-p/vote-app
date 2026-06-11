@@ -2,6 +2,15 @@
 votes.json
 menus.json
 people.json
+posts.json
+event.json
+seats.json
+uploads/
 
 # Node
 node_modules/
+
+# Backups & local tooling
+_backup-*/
+.claude/
+.omc/

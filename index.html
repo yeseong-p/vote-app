@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>파타 회식</title>
+    <link id="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='56'%3E🍖%3C/text%3E%3C/svg%3E">
+    <link id="faviconAlt" rel="alternate icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23dc2626'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle' fill='white' font-weight='bold'%3E✊%3C/text%3E%3C/svg%3E">
     <style>
 :root {
     --bg:         #f0f2f5;
@@ -76,7 +78,7 @@ body {
 }
 .tab-btn {
     flex: 1;
-    padding: 10px;
+    padding: 10px 6px;
     font-size: 14px;
     font-weight: 600;
     border: none;
@@ -85,6 +87,7 @@ body {
     color: var(--muted);
     background: none;
     transition: all .18s;
+    white-space: nowrap;
 }
 .tab-btn.active {
     background: var(--primary);
@@ -357,6 +360,727 @@ body {
 @media (max-width: 360px) {
     .vbtn { width: 58px; font-size: 11px; }
     .roster-head .col-btns { width: 128px; }
+    .tab-btn { font-size: 12px; padding: 9px 3px; }
+}
+
+/* ── BAMBOO (대나무숲) ─────────────────────────────── */
+.bamboo-input {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 15px;
+    line-height: 1.5;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    outline: none;
+    resize: vertical;
+    font-family: inherit;
+    transition: border-color .2s;
+}
+.bamboo-input:focus { border-color: var(--primary); }
+.bamboo-write-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.post-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 14px 16px 10px;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -2px rgba(0,0,0,.1);
+}
+.post-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+.post-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 17px;
+    box-shadow: 0 0 0 3px rgba(0,0,0,.05) inset;
+}
+.post-author-wrap { flex: 1; min-width: 0; }
+.post-author-name {
+    font-size: 14.5px; font-weight: 700; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.post-mine-tag { color: var(--primary); font-size: 11px; font-weight: 700; }
+.post-time { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+.post-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.post-act-btn {
+    padding: 4px 10px;
+    font-size: 12px; font-weight: 600;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    background: #fff; color: var(--muted);
+    cursor: pointer;
+    transition: all .15s;
+}
+.post-act-btn.edit:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+.post-act-btn.del { border-color: #fca5a5; color: var(--absent); }
+.post-act-btn.del:hover { background: var(--absent); color: #fff; border-color: var(--absent); }
+
+.post-body {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin-bottom: 12px;
+}
+
+.post-react-row { display: flex; gap: 8px; }
+.react-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    font-size: 13px; font-weight: 700;
+    border-radius: 9px;
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    transition: all .15s;
+    user-select: none;
+}
+.react-btn .react-emoji { font-size: 16px; }
+
+/* 기본(미선택)부터 색으로 구분 — 좋아요=파랑, 싫어요=빨강 */
+.react-btn.like    { background: #eff6ff;          color: #2563eb;       border-color: #bfdbfe; }
+.react-btn.dislike { background: var(--absent-bg); color: var(--absent); border-color: #fca5a5; }
+
+/* hover — 살짝 진하게 */
+.react-btn.like:not(.on):hover    { background: #dbeafe; border-color: #93c5fd; }
+.react-btn.dislike:not(.on):hover { background: #fee2e2; border-color: #f87171; }
+
+/* 선택됨(.on) — 꽉 찬 색으로 확실히 표시 */
+.react-btn.like.on    { background: #2563eb;       color: #fff; border-color: #2563eb;       box-shadow: 0 2px 8px rgba(37,99,235,.3); }
+.react-btn.dislike.on { background: var(--absent); color: #fff; border-color: var(--absent); box-shadow: 0 2px 8px rgba(220,38,38,.3); }
+.react-btn:active { transform: scale(.96); }
+
+/* ── BAMBOO: 이미지 첨부 ───────────────────────────── */
+.bamboo-write-card { position: relative; }
+.bamboo-write-card.dragover { outline: 2.5px dashed var(--primary); outline-offset: -6px; }
+.bamboo-drop-overlay {
+    display: none;
+    position: absolute; inset: 0;
+    border-radius: 14px;
+    background: rgba(79,70,229,.08);
+    align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700; color: var(--primary);
+    pointer-events: none;
+    z-index: 2;
+}
+.bamboo-write-card.dragover .bamboo-drop-overlay { display: flex; }
+
+.bamboo-attach-btn {
+    padding: 9px 14px;
+    font-size: 13px; font-weight: 700;
+    border: 1.5px solid var(--border); border-radius: 10px;
+    background: #fff; color: var(--text); cursor: pointer;
+    white-space: nowrap; transition: all .15s;
+}
+.bamboo-attach-btn:hover { border-color: var(--primary); color: var(--primary); background: #f5f3ff; }
+.bamboo-attach-btn:disabled { opacity: .55; cursor: not-allowed; }
+
+.bamboo-preview { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.bamboo-preview:empty { display: none; }
+.attach-thumb {
+    position: relative;
+    width: 72px; height: 72px;
+    border-radius: 10px; overflow: hidden;
+    border: 1px solid var(--border);
+    background: #f3f4f6;
+}
+.attach-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.attach-thumb.uploading { opacity: .55; }
+.attach-remove {
+    position: absolute; top: 3px; right: 3px;
+    width: 20px; height: 20px; border-radius: 50%;
+    border: none; background: rgba(17,24,39,.78); color: #fff;
+    font-size: 14px; line-height: 1; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+}
+.attach-remove:hover { background: var(--absent); }
+
+/* ── BAMBOO: 게시글 이미지 ─────────────────────────── */
+.post-images { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.post-img {
+    max-width: 100%; max-height: 300px;
+    border-radius: 10px; border: 1px solid var(--border);
+    cursor: zoom-in; object-fit: contain; background: #f3f4f6;
+}
+
+/* ── BAMBOO: 댓글 ──────────────────────────────────── */
+.post-comments {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+.comment-count {
+    font-size: 12.5px; font-weight: 700; color: var(--muted);
+    margin-bottom: 10px;
+}
+.comment-list { display: flex; flex-direction: column; gap: 11px; margin-bottom: 12px; }
+.comment-list:empty { display: none; }
+.comment-item { display: flex; gap: 9px; align-items: flex-start; }
+.comment-dot {
+    width: 26px; height: 26px; border-radius: 50%;
+    flex-shrink: 0; margin-top: 1px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 12.5px; font-weight: 700;
+    box-shadow: 0 0 0 2.5px rgba(0,0,0,.05) inset;
+}
+.comment-main { flex: 1; min-width: 0; }
+.comment-head { display: flex; align-items: center; gap: 6px; }
+.comment-nick {
+    font-size: 13px; font-weight: 700; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.comment-author-tag {
+    flex-shrink: 0;
+    font-size: 10.5px; font-weight: 700; color: #fff;
+    background: var(--primary); border-radius: 5px; padding: 1px 6px;
+}
+.comment-time { font-size: 11px; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
+.comment-del {
+    margin-left: auto; flex-shrink: 0;
+    border: none; background: none; cursor: pointer;
+    font-size: 11.5px; color: var(--muted); padding: 2px 5px;
+    border-radius: 5px; transition: all .15s;
+}
+.comment-del:hover { color: var(--absent); background: var(--absent-bg); }
+.comment-body {
+    font-size: 13.5px; line-height: 1.55; color: var(--text);
+    white-space: pre-wrap; word-break: break-word; margin-top: 2px;
+}
+.comment-form { display: flex; gap: 8px; align-items: center; }
+.comment-input {
+    flex: 1; min-width: 0;
+    padding: 9px 12px; font-size: 13.5px;
+    border: 1.5px solid var(--border); border-radius: 9px;
+    outline: none; font-family: inherit;
+    transition: border-color .15s;
+}
+.comment-input:focus { border-color: var(--primary); }
+.comment-send {
+    flex-shrink: 0;
+    padding: 9px 15px; font-size: 13px; font-weight: 700;
+    border: none; border-radius: 9px;
+    background: var(--primary); color: #fff; cursor: pointer;
+    transition: opacity .15s, transform .1s;
+}
+.comment-send:hover { opacity: .9; }
+.comment-send:active { transform: scale(.96); }
+.comment-send:disabled { opacity: .55; cursor: not-allowed; }
+
+/* 수정 모달 내 기존 이미지(읽기 전용 안내) */
+.post-edit-images { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.post-edit-images:empty { display: none; }
+.post-edit-images img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+
+/* ── 이미지 라이트박스 ─────────────────────────────── */
+.lightbox-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.85);
+    z-index: 3000;
+    display: none; align-items: center; justify-content: center;
+    padding: 24px; cursor: zoom-out;
+}
+.lightbox-backdrop.show { display: flex; }
+.lightbox-backdrop img { max-width: 95vw; max-height: 92vh; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+
+/* ── SEAT: IDENTITY CARD ──────────────────────────── */
+.seat-identity {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+}
+.seat-color-dot {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 3px rgba(0,0,0,.06) inset;
+}
+.seat-my-info { flex: 1; min-width: 0; }
+.seat-my-label { font-size: 10px; color: var(--muted); font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; }
+.seat-my-name  { font-size: 16px; font-weight: 700; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seat-my-name.empty { color: var(--absent); }
+.seat-edit-btn {
+    padding: 7px 12px; font-size: 12px; font-weight: 700;
+    border: 1.5px solid var(--border); border-radius: 8px;
+    background: #fff; color: var(--text); cursor: pointer;
+    transition: all .15s; flex-shrink: 0;
+}
+.seat-edit-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+.seat-edit-btn.urgent { background: var(--absent); color: #fff; border-color: var(--absent); animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+/* ── SEAT: PHASE BAR ──────────────────────────────── */
+.seat-phase-bar {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+}
+.phase-label  { font-size: 14px; font-weight: 700; flex: 1; min-width: 0; }
+.phase-label.reserving { color: var(--primary); }
+.phase-label.finalized { color: var(--attend); }
+.phase-countdown { font-family: monospace; font-size: 13px; color: var(--muted); font-weight: 600; }
+
+/* ── SEAT: RESHUFFLE CARD ─────────────────────────── */
+.reshuffle-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 13px 14px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+}
+.reshuffle-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+.reshuffle-info { flex: 1; min-width: 0; }
+.rs-holder { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.4; }
+.rs-holder b { color: var(--primary); }
+.rs-holder.none b { color: var(--muted); }
+.rs-last { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+.reshuffle-actions { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.reshuffle-actions:empty { display: none; }
+
+.rs-btn {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 10px;
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    transition: all .15s;
+    font-family: inherit;
+}
+.rs-btn:disabled { opacity: .55; cursor: not-allowed; }
+.rs-btn.primary  { background: var(--primary); color: #fff; }
+.rs-btn.primary:not(:disabled):hover { background: #4338ca; box-shadow: 0 3px 10px rgba(79,70,229,.35); }
+.rs-btn.challenge { background: #fff; color: var(--absent); border-color: #fca5a5; }
+.rs-btn.challenge:not(:disabled):hover { background: var(--absent); color: #fff; border-color: var(--absent); }
+.rs-btn.ghost { background: #f3f4f6; color: var(--muted); }
+.rs-note { font-size: 11.5px; color: var(--muted); text-align: center; }
+
+/* 좌석 칩(클릭 불가, 표시 전용) */
+.chair.static { cursor: default; }
+.chair.static:hover { border-color: var(--border); background: #fafafa; }
+.table-empty {
+    text-align: center;
+    padding: 36px 20px;
+    color: var(--muted);
+    background: var(--card);
+    border-radius: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+}
+.table-empty .big { font-size: 38px; margin-bottom: 8px; }
+.table-tag {
+    display: inline-block;
+    font-size: 11px; font-weight: 800; letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 10px;
+}
+
+.rules-btn {
+    flex-shrink: 0;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    font-size: 15px; font-weight: 800;
+    cursor: pointer;
+    transition: all .15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    padding: 0;
+    box-shadow: 0 2px 6px rgba(79,70,229,.35);
+}
+.rules-btn:hover { background: #4338ca; transform: scale(1.08); box-shadow: 0 3px 10px rgba(79,70,229,.5); }
+
+.rules-list { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--text); line-height: 1.65; }
+.rules-list li { margin-bottom: 9px; }
+.rules-list li:last-child { margin-bottom: 0; }
+.rules-list b { color: var(--primary); }
+.rules-list .warn { color: var(--absent); font-weight: 700; }
+.rules-list .kbd {
+    display: inline-block;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: #f3f4f6;
+    border: 1px solid #d1d5db;
+    font-size: 12px;
+    line-height: 1;
+    vertical-align: 1px;
+}
+.rules-subhead {
+    margin: 18px 0 8px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--border);
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--primary);
+}
+.seat-modal.wide { max-width: 420px; }
+.seat-modal .rules-scroll { max-height: 60vh; overflow-y: auto; padding-right: 4px; margin: -4px -4px 0; padding: 4px; }
+
+/* ── SEAT: TABLES ─────────────────────────────────── */
+.tables-wrap { display: flex; flex-direction: column; gap: 18px; }
+
+.table-unit {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -2px rgba(0,0,0,.1);
+}
+.table-grid {
+    display: grid;
+    grid-template-columns: 1fr 92px 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 8px;
+    min-height: 160px;
+}
+.table-surface {
+    grid-column: 2; grid-row: 1 / span 2;
+    background: #8b5a2b;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255,255,255,0.75);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+}
+
+.chair {
+    position: relative;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    background: #fafafa;
+    padding: 8px 6px;
+    cursor: pointer;
+    transition: all .15s;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 66px;
+    min-width: 0;
+}
+.chair:hover { border-color: var(--primary); background: #f5f5ff; }
+.chair.mine  { border-color: var(--primary); background: #eef2ff; box-shadow: 0 0 0 3px rgba(79,70,229,.15); }
+.chair.taken { cursor: not-allowed; opacity: 0.7; }
+.chair.taken:hover { border-color: var(--border); background: #fafafa; }
+.chair.finalized-empty { background: #f0fdf4; border-color: #86efac; border-style: dashed; }
+.chair.finalized-empty:hover { background: #d1fae5; border-color: var(--attend); }
+
+.chair-names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    justify-content: center;
+    overflow: hidden;
+}
+.name-pill {
+    display: inline-block;
+    padding: 4px 9px;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    box-shadow: 0 1px 2px rgba(0,0,0,.15);
+}
+.name-pill.mine { outline: 2px solid #111827; }
+.chair-names .empty-slot { font-size: 10px; color: #9ca3af; font-style: italic; }
+
+.chair-mine-badge {
+    position: absolute;
+    top: -6px; right: -6px;
+    background: var(--primary); color: #fff;
+    font-size: 9px; font-weight: 800;
+    padding: 2px 6px; border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,.2);
+}
+
+/* ── SEAT: NAME MODAL ─────────────────────────────── */
+.seat-modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(3px);
+    z-index: 2000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+.seat-modal-backdrop.show { display: flex; }
+.seat-modal {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 24px 20px 18px;
+    width: 100%;
+    max-width: 360px;
+    box-shadow: 0 20px 40px rgba(0,0,0,.3);
+}
+.seat-modal h3 { font-size: 17px; margin-bottom: 6px; }
+.seat-modal p  { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+.seat-modal-input {
+    width: 100%;
+    padding: 11px 14px;
+    font-size: 15px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    outline: none;
+    transition: border-color .2s;
+}
+.seat-modal-input:focus { border-color: var(--primary); }
+.seat-modal-actions { display: flex; gap: 8px; margin-top: 14px; }
+.seat-modal-btn {
+    flex: 1;
+    padding: 11px 12px;
+    font-size: 14px; font-weight: 700;
+    border-radius: 10px; cursor: pointer;
+    border: 1.5px solid var(--border); background: #fff; color: var(--text);
+    transition: all .15s;
+}
+.seat-modal-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.seat-modal-btn.primary:hover { background: #4338ca; }
+.seat-modal-btn.danger  { background: var(--absent); color: #fff; border-color: var(--absent); }
+.seat-modal-btn.danger:hover  { background: #b91c1c; }
+.seat-modal-btn:hover { background: #f3f4f6; }
+.seat-modal-btn.primary:hover, .seat-modal-btn.danger:hover { color: #fff; }
+
+/* ── RPS ──────────────────────────────────────────── */
+.chair.blocked-me {
+    background: repeating-linear-gradient(135deg, #fff5f5, #fff5f5 6px, #fee2e2 6px, #fee2e2 12px);
+    border-color: #fca5a5;
+    border-style: dashed;
+    opacity: 0.75;
+    cursor: not-allowed;
+}
+.chair.blocked-me:hover { border-color: #fca5a5; background: repeating-linear-gradient(135deg, #fff5f5, #fff5f5 6px, #fee2e2 6px, #fee2e2 12px); }
+.chair-block-badge {
+    position: absolute; top: -6px; left: -6px;
+    background: var(--absent); color: #fff;
+    font-size: 9px; font-weight: 800;
+    padding: 2px 6px; border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,.2);
+}
+.name-pill.challengeable { cursor: pointer; position: relative; }
+.name-pill.challengeable:hover { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.name-pill.challengeable::after {
+    content: '✊';
+    margin-left: 4px;
+    font-size: 11px;
+    opacity: 0.85;
+}
+
+.rps-vs {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 14px 0;
+}
+.rps-player {
+    flex: 1;
+    text-align: center;
+    padding: 10px 8px;
+    background: #f9fafb;
+    border-radius: 10px;
+}
+.rps-player .name {
+    font-weight: 700;
+    font-size: 14px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.rps-player .pick {
+    font-size: 40px;
+    margin: 4px 0;
+    line-height: 1;
+}
+.rps-player .pick.hidden { color: #d1d5db; }
+.rps-player.winner  { background: #ecfdf5; outline: 2px solid var(--attend); }
+.rps-player.loser   { background: #fef2f2; outline: 2px solid var(--absent); opacity: 0.85; }
+.rps-vs-sep { font-size: 20px; font-weight: 800; color: var(--muted); }
+
+.rps-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin: 14px 0 6px;
+}
+.rps-card {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px;
+    padding: 22px 0 16px;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    background: #fff;
+    cursor: pointer;
+    transition: all .15s;
+    font-family: inherit;
+}
+.rps-card .emoji { font-size: 36px; line-height: 1; }
+.rps-card .label { font-size: 13px; font-weight: 700; color: var(--text); }
+.rps-card:hover {
+    background: var(--primary); border-color: var(--primary); transform: translateY(-3px);
+    box-shadow: 0 6px 14px rgba(79,70,229,.3);
+}
+.rps-card:hover .label { color: #fff; }
+.rps-card:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+.rps-status {
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    margin: 8px 0;
+}
+.rps-status strong { color: var(--text); }
+.rps-seat-tag {
+    display: inline-block;
+    background: #eef2ff;
+    color: var(--primary);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-left: 6px;
+}
+
+/* ── RPS 기록 게시판 ──────────────────────────────────── */
+.rps-board-card {
+    background: var(--card);
+    border-radius: 14px;
+    margin-top: 18px;
+    overflow: hidden;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -2px rgba(0,0,0,.1);
+}
+.rps-board-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-bottom: 2px solid var(--border);
+    background: #fafafa;
+}
+.rps-board-head h4 { font-size: 14px; font-weight: 700; }
+.rps-board-count  { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+.rps-board-list {
+    max-height: 320px;
+    overflow-y: auto;
+}
+.rps-board-row {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 10px;
+    row-gap: 4px;
+    align-items: center;
+}
+.rps-board-row:last-child { border-bottom: none; }
+.rps-board-row:hover { background: #f9fafb; }
+
+.rps-board-time {
+    grid-column: 1; grid-row: 1;
+    font-size: 11px; color: var(--muted); font-weight: 600;
+    white-space: nowrap;
+}
+.rps-board-seat {
+    grid-column: 2; grid-row: 1;
+    font-size: 11px; color: var(--primary); font-weight: 700;
+    background: #eef2ff;
+    padding: 2px 7px; border-radius: 5px;
+    justify-self: start;
+}
+.rps-board-result {
+    grid-column: 1 / span 2; grid-row: 2;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    flex-wrap: wrap;
+}
+.rps-board-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 8px;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+}
+.rps-board-chip .emoji { font-size: 14px; }
+.rps-board-chip.win   { outline: 2px solid #059669; }
+.rps-board-chip.lose  { opacity: 0.65; }
+.rps-board-vs { color: var(--muted); font-size: 11px; font-weight: 700; }
+.rps-board-trophy { font-size: 13px; }
+.rps-board-tag {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: #fff;
+    margin-left: 2px;
+    vertical-align: middle;
+}
+.rps-board-tag.win  { background: #059669; box-shadow: 0 1px 3px rgba(5,150,105,0.4); }
+.rps-board-tag.lose { background: #dc2626; box-shadow: 0 1px 3px rgba(220,38,38,0.35); }
+
+.rps-board-empty {
+    text-align: center;
+    padding: 30px 20px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.toast.server-msg {
+    background: #1e293b;
+    border-left: 4px solid #fbbf24;
+    padding: 12px 18px;
+    font-size: 13.5px;
+    max-width: 92vw;
+    text-align: left;
 }
     </style>
 </head>
@@ -375,8 +1099,10 @@ body {
 
     <!-- 탭 네비게이션 -->
     <div class="tab-nav">
-        <button class="tab-btn active" id="tabBtn-attendance" onclick="switchTab('attendance')">📋 참석 여부</button>
-        <button class="tab-btn"        id="tabBtn-menu"       onclick="switchTab('menu')">🍴 메뉴 선정</button>
+        <button class="tab-btn active" id="tabBtn-attendance" onclick="switchTab('attendance')">📋 참석</button>
+        <button class="tab-btn"        id="tabBtn-menu"       onclick="switchTab('menu')">🍴 메뉴</button>
+        <button class="tab-btn"        id="tabBtn-seats"      onclick="switchTab('seats')">🪑 자리</button>
+        <button class="tab-btn"        id="tabBtn-bamboo"     onclick="switchTab('bamboo')">🎋 대나무숲</button>
     </div>
 
     <!-- ══════════ 참석 여부 탭 ══════════ -->
@@ -429,7 +1155,135 @@ body {
 
     </div>
 
+    <!-- ══════════ 자리 배정 탭 ══════════ -->
+    <div id="tab-seats" class="tab-pane">
+
+        <div class="seat-identity">
+            <div class="seat-color-dot" id="myColorDot" style="background:#9ca3af;"></div>
+            <div class="seat-my-info">
+                <div class="seat-my-label">내 닉네임</div>
+                <div class="seat-my-name empty" id="myNameDisplay">(설정 안 됨)</div>
+            </div>
+            <button class="seat-edit-btn urgent" id="editNameBtn">닉네임 설정</button>
+        </div>
+
+        <div class="reshuffle-card">
+            <div class="reshuffle-top">
+                <div class="reshuffle-info">
+                    <div class="rs-holder" id="rsHolder">불러오는 중…</div>
+                    <div class="rs-last" id="rsLast"></div>
+                </div>
+                <button class="rules-btn" id="rulesBtn" title="룰 보기" aria-label="룰 보기">?</button>
+            </div>
+            <div class="reshuffle-actions" id="reshuffleActions"></div>
+        </div>
+
+        <div class="tables-wrap" id="tablesWrap">
+            <div class="loading-row"><div class="spinner"></div> 불러오는 중…</div>
+        </div>
+
+        <div class="rps-board-card">
+            <div class="rps-board-head">
+                <h4>✊ ✋ ✌️ 가위바위보 기록</h4>
+                <span class="rps-board-count" id="rpsBoardCount">0건</span>
+            </div>
+            <div class="rps-board-list" id="rpsBoardList">
+                <div class="rps-board-empty">아직 기록이 없어요.</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ══════════ 대나무숲 탭 ══════════ -->
+    <div id="tab-bamboo" class="tab-pane">
+
+        <div class="add-menu-card bamboo-write-card" id="bambooWriteCard">
+            <div class="add-menu-label">🎋 익명으로 글 남기기</div>
+            <textarea class="bamboo-input" id="bambooInput" rows="3" maxlength="1000"
+                      placeholder="여기는 대나무숲이에요. 하고 싶은 말을 익명으로 남겨보세요!"></textarea>
+            <div class="bamboo-preview" id="bambooPreview"></div>
+            <input type="file" id="bambooFileInput" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden>
+            <div class="bamboo-write-foot">
+                <button class="bamboo-attach-btn" id="bambooAttachBtn" type="button">📷 사진 첨부</button>
+                <button class="add-btn" id="addPostBtn">글 남기기</button>
+            </div>
+            <div class="bamboo-drop-overlay"><span>📥 여기에 이미지를 놓으세요</span></div>
+        </div>
+
+        <div id="postList">
+            <div class="loading-row"><div class="spinner"></div> 불러오는 중…</div>
+        </div>
+
+    </div>
+
 </main>
+
+<!-- 룰 안내 모달 -->
+<div class="seat-modal-backdrop" id="rulesModal">
+    <div class="seat-modal wide">
+        <h3>🪑 자리 배정 룰</h3>
+        <div class="rules-scroll">
+            <ol class="rules-list">
+                <li>처음 자리 탭에 들어오면 <b>닉네임</b>을 설정해요. 이미 설정돼 있으면 건너뛰고, 언제든 수정할 수 있어요. (중복 닉네임 불가)</li>
+                <li>좌석에는 <b>"참여"에 투표한 사람들</b>이 한 테이블에 <b>4명씩</b> 자동으로 배치돼요. 참여 명단이 바뀌면 자리도 자동으로 갱신돼요.</li>
+                <li><b>좌석 재배치</b> 버튼을 누르면 모든 사람의 테이블·자리가 <span class="warn">무작위로</span> 다시 섞여요.</li>
+                <li>재배치를 한 사람은 <b>재배치 권한</b>을 갖게 돼서, 그때부턴 <b>그 사람만</b> 재배치할 수 있어요. 누가 언제 재배치했는지 화면 위쪽에 표시돼요.</li>
+            </ol>
+
+            <h4 class="rules-subhead">✊ ✋ ✌️ 권한 가져오기</h4>
+            <ol class="rules-list">
+                <li>권한이 다른 사람에게 있으면, 그 사람에게 <b>가위바위보</b>를 신청해 권한을 가져올 수 있어요.</li>
+                <li>권한자가 <b>수락</b>하면 두 사람이 <b>가위·바위·보</b> 카드를 골라요. 상대 패는 내가 내기 전까진 보이지 않고, <b>비기면</b> 다시 내요.</li>
+                <li>가위바위보에서 <b>이긴 사람</b>이 재배치 권한을 가져요. 결과는 전체 공지로 뜨고 <b>가위바위보 게시판</b>에 기록돼요.</li>
+                <li>신청 후 <span class="warn">10분 동안</span> 권한자가 응답하지 않으면, 자동으로 <b>신청자</b>에게 권한이 넘어가요.</li>
+                <li>신청이 들어오면 창이 꺼져있어도 <b>작업 표시줄이 깜빡이고</b> 브라우저 알림이 뜨니까, 처음 들어왔을 때 <b>알림 허용</b>을 해두면 좋아요.</li>
+            </ol>
+        </div>
+        <div class="seat-modal-actions">
+            <button class="seat-modal-btn primary" id="rulesCloseBtn">확인</button>
+        </div>
+    </div>
+</div>
+
+<!-- 가위바위보 모달 -->
+<div class="seat-modal-backdrop" id="rpsModal">
+    <div class="seat-modal">
+        <h3 id="rpsTitle">✊ ✋ ✌️ 가위바위보</h3>
+        <div id="rpsBody"></div>
+    </div>
+</div>
+
+<!-- 이름 설정 모달 -->
+<div class="seat-modal-backdrop" id="nameModal">
+    <div class="seat-modal">
+        <h3>닉네임 설정</h3>
+        <p>재배치·가위바위보를 하려면 이름이 필요해요. 다른 사람과 겹치지 않게 적어주세요.</p>
+        <input type="text" class="seat-modal-input" id="nameInput"
+               placeholder="닉네임 (1~20자)" maxlength="20" autocomplete="off" />
+        <div class="seat-modal-actions">
+            <button class="seat-modal-btn" id="nameCancelBtn">취소</button>
+            <button class="seat-modal-btn primary" id="nameSaveBtn">저장</button>
+        </div>
+    </div>
+</div>
+
+<!-- 대나무숲 글 수정 모달 -->
+<div class="seat-modal-backdrop" id="postEditModal">
+    <div class="seat-modal">
+        <h3>✏️ 글 수정</h3>
+        <textarea class="seat-modal-input bamboo-input" id="postEditInput" rows="5" maxlength="1000"></textarea>
+        <div class="post-edit-images" id="postEditImages"></div>
+        <div class="seat-modal-actions">
+            <button class="seat-modal-btn" id="postEditCancelBtn">취소</button>
+            <button class="seat-modal-btn primary" id="postEditSaveBtn">저장</button>
+        </div>
+    </div>
+</div>
+
+<!-- 이미지 확대(라이트박스) -->
+<div class="lightbox-backdrop" id="lightbox">
+    <img id="lightboxImg" src="" alt="첨부 이미지">
+</div>
 
 <div class="toast" id="toast"></div>
 
@@ -442,7 +1296,7 @@ const CONFIG = {
 
     eventName:  '파타 회식',
     eventDate:  '2026년 4월 24일 (금)',
-    eventPlace: '장소 미정',
+    eventPlace: '여의도 미나리삼겹 본점',
     eventEmoji: '🍽️',
 
     refreshInterval: 60000, // SSE fallback 폴링 주기(ms). 0 = 비활성.
@@ -454,18 +1308,50 @@ const CONFIG = {
 const API = (CONFIG.API_URL || '/api').replace(/\/$/, '');
 
 // 헤더 초기화
-document.getElementById('hEmoji').textContent = CONFIG.eventEmoji;
-document.getElementById('hTitle').textContent = CONFIG.eventName + ' 참석 투표';
-document.getElementById('hDate').textContent  = '📅 ' + CONFIG.eventDate;
-document.getElementById('hPlace').textContent = '📍 ' + CONFIG.eventPlace;
-document.title = CONFIG.eventName;
+// 회식 이름·날짜·장소·이모지는 서버의 event.json에서 관리한다.
+// CONFIG 값은 서버 조회 전/실패 시의 기본값(fallback)으로만 사용한다.
+function applyEventMeta(ev) {
+    ev = ev || {};
+    const name  = ev.name  || CONFIG.eventName;
+    const date  = ev.date  || CONFIG.eventDate;
+    const place = ev.place || CONFIG.eventPlace;
+    const emoji = ev.emoji || CONFIG.eventEmoji;
+    document.getElementById('hEmoji').textContent = emoji;
+    document.getElementById('hTitle').textContent = name + ' 참석 투표';
+    document.getElementById('hDate').textContent  = '📅 ' + date;
+    document.getElementById('hPlace').textContent = place ? '📍 ' + place : '';
+    document.title = name;
+    // 자리 기능 on/off (서버 응답에 값이 있을 때만 — 비동기 호출에서만 호출됨)
+    if (ev.seatsEnabled !== undefined) applySeatsAvailability(ev.seatsEnabled);
+}
+
+// 자리 탭 노출 여부 토글. 비활성화 상태에서 자리 탭을 보고 있으면 참석 탭으로 이동
+function applySeatsAvailability(enabled) {
+    const btn = document.getElementById('tabBtn-seats');
+    if (!btn) return;
+    btn.style.display = enabled ? '' : 'none';
+    if (!enabled && currentTab === 'seats') switchTab('attendance');
+}
+
+async function fetchEvent() {
+    try {
+        const res  = await fetch(`${API}?action=getEvent&_t=${Date.now()}`);
+        const data = await res.json();
+        if (data && data.success) applyEventMeta(data);
+    } catch (e) { /* 서버 조회 실패 → CONFIG 기본값 유지 */ }
+}
+
+applyEventMeta();   // 우선 CONFIG 기본값으로 렌더
+fetchEvent();       // 서버 event.json 값으로 덮어쓰기
 
 /* ──────────────────────────────────────────────────────────────
    공통 유틸
 ────────────────────────────────────────────────────────────── */
-function showToast(msg, ms = 2600) {
+function showToast(msg, ms = 2600, variant = '') {
     const t = document.getElementById('toast');
     t.textContent = msg;
+    t.classList.remove('server-msg');
+    if (variant) t.classList.add(variant);
     t.classList.add('show');
     clearTimeout(t._tid);
     t._tid = setTimeout(() => t.classList.remove('show'), ms);
@@ -481,7 +1367,9 @@ function esc(s) {
    탭 전환
 ────────────────────────────────────────────────────────────── */
 let currentTab = 'attendance';
-let menuLoaded = false;
+let menuLoaded   = false;
+let seatsLoaded  = false;
+let bambooLoaded = false;
 
 function switchTab(tab) {
     document.getElementById('tab-'    + currentTab).classList.remove('active');
@@ -489,8 +1377,50 @@ function switchTab(tab) {
     currentTab = tab;
     document.getElementById('tab-'    + tab).classList.add('active');
     document.getElementById('tabBtn-' + tab).classList.add('active');
-    if (tab === 'menu' && !menuLoaded) { menuLoaded = true; fetchMenus(); }
+    if (tab === 'menu'   && !menuLoaded)   { menuLoaded = true;   fetchMenus(); }
+    if (tab === 'seats'  && !seatsLoaded)  { seatsLoaded = true;  fetchSeats(); }
+    if (tab === 'bamboo' && !bambooLoaded) { bambooLoaded = true; fetchPosts(); }
 }
+
+/* ──────────────────────────────────────────────────────────────
+   서버 시간 동기화 + 1/100초 시계
+────────────────────────────────────────────────────────────── */
+let serverOffset = 0;   // serverNow ≈ Date.now() + serverOffset
+
+async function syncServerTime() {
+    try {
+        const t1 = Date.now();
+        const res = await fetch(`${API}?action=time&_t=${t1}`);
+        const t2 = Date.now();
+        const d  = await res.json();
+        if (d && d.success && typeof d.now === 'number') {
+            serverOffset = d.now - (t1 + t2) / 2;
+        }
+    } catch (e) { /* ignore */ }
+}
+
+function serverNow() { return Date.now() + serverOffset; }
+
+// 자리 단계 진행을 주기적으로 점검 (시작 전→활성 전환, 권한 도전 카운트다운 갱신)
+function tickClock() {
+    const now = serverNow();
+    const phase = seatPhase(now);
+
+    // 자리 탭이 열려있으면 재배치 바와 카운트다운을 매초 갱신
+    if (currentTab === 'seats') {
+        renderReshuffleBar();
+        renderRpsModal();
+    }
+
+    // 단계가 바뀌면(시작 전→활성) 자리 그리드를 즉시 다시 그림
+    if (seatsLoaded && tickClock._lastPhase !== phase) {
+        tickClock._lastPhase = phase;
+        if (currentTab === 'seats') renderTables();
+    }
+}
+
+setInterval(tickClock, 1000);
+setInterval(syncServerTime, 60_000);
 
 /* ══════════════════════════════════════════════════════════════
    참석 여부 탭
@@ -769,6 +1699,999 @@ async function submitMenuVote(menu, vote) {
     }
 }
 
+/* ══════════════════════════════════════════════════════════════
+   자리 배정 탭  (참여자 자동 배치 + 재배치 권한 가위바위보)
+══════════════════════════════════════════════════════════════ */
+let seatsData = {
+    users:          {},     // ip -> { name, color }
+    arrangement:    [],     // 참여자 이름(좌석 순서)
+    seatsPerTable:  4,
+    participantCount: 0,
+    holderIp:       null,   // 재배치 권한 보유자 ip
+    holderName:     '',
+    lastReshuffleBy: '',
+    lastReshuffleAt: 0,
+    challenge:      null,   // 진행 중/마지막 권한 도전
+    pendingMs:      600000, // 권한 도전 무응답 제한(10분)
+    seatsEnabled:   true,
+    openMs:         0,
+    rpsHistory:     [],
+    messages:       [],
+    me:             { ip: '', name: '', color: '#9ca3af' },
+};
+
+// 자리 단계: disabled(비활성) / pending(시작 전) / active(배치·재배치 가능)
+function seatPhase(now) {
+    if (!seatsData.seatsEnabled) return 'disabled';
+    if (seatsData.openMs && now < seatsData.openMs) return 'pending';
+    return 'active';
+}
+
+// ms → 'M/D HH:MM' (로컬)
+function fmtClock(ms) {
+    const d = new Date(ms);
+    const p = n => String(n).padStart(2, '0');
+    return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+// 남은 시간 mm:ss
+function fmtCountdown(ms) {
+    ms = Math.max(0, ms);
+    const s = Math.floor(ms / 1000);
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+// 참여자 이름 → 안정적인 색상
+function nameColor(name) {
+    name = String(name || '');
+    let h = 0;
+    for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 360;
+    return `hsl(${h}, 65%, 50%)`;
+}
+
+const RPS_EMOJI = { rock: '✊', paper: '✋', scissors: '✌️' };
+const RPS_LABEL = { rock: '바위', paper: '보', scissors: '가위' };
+
+const rpsAcked         = new Set();   // 사용자가 확인(ack)한 도전 id
+const seenMessageIds   = new Set();
+const notifiedChallengeIds = new Set();
+let   initialLoadDone  = false;
+let   namePrompted     = false;       // 이름 자동 요청을 이미 띄웠는지
+
+/* ── 도전 알림 (브라우저 Notification + 작업표시줄 깜빡임) ── */
+const baseTitle = CONFIG.eventName;
+const FAVICON_DEFAULT = 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 64 64\'%3E%3Ctext y=\'52\' font-size=\'56\'%3E🍖%3C/text%3E%3C/svg%3E';
+const FAVICON_ALERT   = 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 64 64\'%3E%3Ccircle cx=\'32\' cy=\'32\' r=\'30\' fill=\'%23dc2626\'/%3E%3Ctext x=\'32\' y=\'46\' font-size=\'40\' text-anchor=\'middle\' fill=\'white\' font-weight=\'bold\'%3E✊%3C/text%3E%3C/svg%3E';
+let flashTimer = null, flashOn = false, flashTickCount = 0;
+
+function setFavicon(href) {
+    const link = document.getElementById('favicon');
+    if (link) link.href = href;
+}
+function startTitleFlash(otherName) {
+    if (flashTimer) return;
+    const alt = `🚨 ${otherName}님의 가위바위보 신청!`;
+    flashOn = true; flashTickCount = 0;
+    document.title = alt; setFavicon(FAVICON_ALERT);
+    try { window.focus(); } catch (_) {}
+    flashTimer = setInterval(() => {
+        flashOn = !flashOn; flashTickCount++;
+        document.title = flashOn ? alt : baseTitle;
+        setFavicon(flashOn ? FAVICON_ALERT : FAVICON_DEFAULT);
+        if (flashTickCount <= 6) { try { window.focus(); } catch (_) {} }
+    }, 700);
+}
+function stopTitleFlash() {
+    if (!flashTimer) return;
+    clearInterval(flashTimer); flashTimer = null;
+    document.title = baseTitle; setFavicon(FAVICON_DEFAULT);
+}
+window.addEventListener('focus', stopTitleFlash);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) stopTitleFlash(); });
+
+function tryRequestNotifyPermission() {
+    if (!('Notification' in window)) return;
+    if (Notification.permission === 'default') { try { Notification.requestPermission(); } catch (_) {} }
+}
+document.addEventListener('click', tryRequestNotifyPermission, { once: true });
+
+function fireChallengeNotification(otherName) {
+    if (document.hidden || !document.hasFocus()) startTitleFlash(otherName);
+    if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+            const n = new Notification('✊ 재배치 권한 도전!', {
+                body: `${otherName}님이 가위바위보를 신청했어요.`,
+                tag: 'rps-challenge', renotify: true,
+            });
+            n.onclick = () => { window.focus(); stopTitleFlash(); n.close(); };
+        } catch (_) {}
+    }
+    showToast(`✊ ${otherName}님이 권한 도전을 신청했어요!`, 5000, 'server-msg');
+}
+
+// 나(권한자)에게 들어온 미응답 도전이 있으면 알림
+function checkIncomingChallenges() {
+    const ch = seatsData.challenge;
+    const myIp = seatsData.me.ip;
+    if (!myIp || !ch || ch.status !== 'pending' || ch.holderIp !== myIp || rpsAcked.has(ch.id)) {
+        stopTitleFlash();
+        return;
+    }
+    if (!notifiedChallengeIds.has(ch.id)) {
+        notifiedChallengeIds.add(ch.id);
+        const other = seatsData.users[ch.challengerIp]?.name || '상대';
+        fireChallengeNotification(other);
+    }
+}
+
+/* ── 데이터 조회 ─────────────────────────────────────────────── */
+async function fetchSeats(silent = false) {
+    try {
+        const t1 = Date.now();
+        const res = await fetch(`${API}?action=getSeats&_t=${t1}`);
+        const t2 = Date.now();
+        const d = await res.json();
+        if (!d.success) throw new Error(d.error || 'fetchSeats failed');
+        if (typeof d.now === 'number') serverOffset = d.now - (t1 + t2) / 2;
+
+        seatsData.users           = d.users           || {};
+        seatsData.arrangement     = d.arrangement     || [];
+        seatsData.seatsPerTable   = d.seatsPerTable   || 4;
+        seatsData.participantCount = d.participantCount || 0;
+        seatsData.holderIp        = d.holderIp        || null;
+        seatsData.holderName      = d.holderName      || '';
+        seatsData.lastReshuffleBy = d.lastReshuffleBy || '';
+        seatsData.lastReshuffleAt = d.lastReshuffleAt || 0;
+        seatsData.challenge       = d.challenge       || null;
+        seatsData.pendingMs       = d.pendingMs       || 600000;
+        seatsData.seatsEnabled    = d.seatsEnabled !== false;
+        seatsData.openMs          = d.openMs          || 0;
+        seatsData.rpsHistory      = d.rpsHistory      || [];
+        seatsData.messages        = d.messages        || [];
+        seatsData.me              = d.me              || seatsData.me;
+        applySeatsAvailability(seatsData.seatsEnabled);
+
+        if (!initialLoadDone) {
+            for (const m of seatsData.messages) seenMessageIds.add(m.id);
+            const ch = seatsData.challenge;
+            if (ch) {
+                if (['completed', 'timeout', 'declined', 'cancelled', 'expired'].includes(ch.status)) rpsAcked.add(ch.id);
+                if (ch.status === 'pending' && ch.holderIp === seatsData.me.ip) notifiedChallengeIds.add(ch.id);
+            }
+            initialLoadDone = true;
+        } else {
+            for (const m of seatsData.messages) {
+                if (!seenMessageIds.has(m.id)) {
+                    seenMessageIds.add(m.id);
+                    showToast('📢 ' + m.text, 6000, 'server-msg');
+                }
+            }
+        }
+
+        renderSeatIdentity();
+        renderReshuffleBar();
+        renderTables();
+        renderRpsBoard();
+        renderRpsModal();
+        checkIncomingChallenges();
+        maybePromptName();
+    } catch (e) {
+        if (!silent) console.error('fetchSeats:', e);
+    }
+}
+
+// 자리 탭에 있고 닉네임이 없으면 한 번만 자동으로 설정 모달
+function maybePromptName() {
+    if (namePrompted) return;
+    if (currentTab === 'seats' && seatsData.me && !seatsData.me.name) {
+        namePrompted = true;
+        openNameModal();
+    }
+}
+
+function renderSeatIdentity() {
+    const me = seatsData.me;
+    document.getElementById('myColorDot').style.background = me.color || '#9ca3af';
+    const nameEl  = document.getElementById('myNameDisplay');
+    const editBtn = document.getElementById('editNameBtn');
+    if (me.name) {
+        nameEl.textContent = me.name;
+        nameEl.classList.remove('empty');
+        editBtn.classList.remove('urgent');
+        editBtn.textContent = '✏️ 닉네임 수정';
+    } else {
+        nameEl.textContent = '(설정 안 됨)';
+        nameEl.classList.add('empty');
+        editBtn.classList.add('urgent');
+        editBtn.textContent = '닉네임 설정';
+    }
+}
+
+/* ── 재배치 권한 바 ──────────────────────────────────────────── */
+function renderReshuffleBar() {
+    const holderEl = document.getElementById('rsHolder');
+    const lastEl   = document.getElementById('rsLast');
+    const actions  = document.getElementById('reshuffleActions');
+    if (!holderEl) return;
+
+    const me = seatsData.me;
+    const amHolder = seatsData.holderIp && seatsData.holderIp === me.ip;
+
+    if (seatsData.holderIp) {
+        holderEl.classList.remove('none');
+        holderEl.innerHTML = `🎲 재배치 권한: <b>${esc(seatsData.holderName || '?')}</b>${amHolder ? ' <small>(나)</small>' : ''}`;
+    } else {
+        holderEl.classList.add('none');
+        holderEl.innerHTML = '🎲 재배치 권한: <b>아직 없음</b>';
+    }
+
+    if (seatsData.lastReshuffleAt) {
+        lastEl.textContent = `마지막 재배치: ${seatsData.lastReshuffleBy || '?'}님 · ${fmtClock(seatsData.lastReshuffleAt)}`;
+    } else {
+        lastEl.textContent = '아직 아무도 재배치하지 않았어요.';
+    }
+
+    actions.innerHTML = buildReshuffleActions(seatPhase(serverNow()));
+}
+
+function buildReshuffleActions(phase) {
+    if (phase === 'disabled') return '';
+    if (phase === 'pending') {
+        return `<div class="rs-note">🕒 자리 배정은 ${esc(fmtClock(seatsData.openMs))}에 시작돼요.</div>`;
+    }
+    if (!seatsData.me.name) {
+        return `<button class="rs-btn primary" data-rs-act="setname">먼저 이름을 설정하세요</button>`;
+    }
+
+    const me      = seatsData.me;
+    const ch      = seatsData.challenge;
+    const active  = ch && ['pending', 'picking'].includes(ch.status);
+    const amHolder = seatsData.holderIp && seatsData.holderIp === me.ip;
+
+    if (active) {
+        const involved = ch.challengerIp === me.ip || ch.holderIp === me.ip;
+        if (involved) {
+            return `<div class="rs-note">✊ 가위바위보가 진행 중이에요. 팝업에서 이어가세요.</div>`;
+        }
+        const cName = seatsData.users[ch.challengerIp]?.name || '?';
+        const hName = seatsData.users[ch.holderIp]?.name || '?';
+        return `<button class="rs-btn ghost" disabled>✊ ${esc(cName)} → ${esc(hName)} 권한 도전 중…</button>`;
+    }
+
+    if (!seatsData.holderIp) {
+        return `<button class="rs-btn primary" data-rs-act="reshuffle">🎲 좌석 배치하기</button>
+                <div class="rs-note">처음 배치하면 재배치 권한을 갖게 돼요.</div>`;
+    }
+    if (amHolder) {
+        return `<button class="rs-btn primary" data-rs-act="reshuffle">🎲 좌석 다시 섞기</button>`;
+    }
+    return `<button class="rs-btn challenge" data-rs-act="challenge">✊ 가위바위보로 권한 가져오기</button>
+            <div class="rs-note">${esc(seatsData.holderName || '권한자')}님을 이겨야 재배치할 수 있어요.</div>`;
+}
+
+async function doReshuffle() {
+    try {
+        const res = await fetch(`${API}?action=reshuffleSeats&_t=${Date.now()}`);
+        const d = await res.json();
+        if (!d.success) showToast(d.error || '재배치 실패');
+        else showToast('🎲 좌석을 재배치했어요!');
+        await fetchSeats(true);
+    } catch (e) { showToast('서버 연결 실패'); }
+}
+async function doChallenge() {
+    try {
+        const res = await fetch(`${API}?action=challengeReshuffle&_t=${Date.now()}`);
+        const d = await res.json();
+        if (!d.success) showToast(d.error || '신청 실패');
+        else showToast('✊ 권한 도전을 신청했어요!');
+        await fetchSeats(true);
+    } catch (e) { showToast('서버 연결 실패'); }
+}
+
+document.getElementById('reshuffleActions').addEventListener('click', async e => {
+    const btn = e.target.closest('[data-rs-act]');
+    if (!btn) return;
+    const act = btn.dataset.rsAct;
+    if (act === 'setname') { openNameModal(); return; }
+    if (!seatsData.me.name) { openNameModal(); showToast('먼저 이름을 설정해주세요.'); return; }
+    if (act === 'reshuffle') await doReshuffle();
+    else if (act === 'challenge') await doChallenge();
+});
+
+/* ── 좌석 그리드 (표시 전용) ─────────────────────────────────── */
+function renderTables() {
+    const wrap = document.getElementById('tablesWrap');
+
+    if (seatPhase(serverNow()) === 'pending') {
+        wrap.innerHTML = `<div class="loading-row">🕒 자리 배정은 <b>${esc(fmtClock(seatsData.openMs))}</b>에 시작돼요.</div>`;
+        return;
+    }
+
+    const arr = seatsData.arrangement || [];
+    if (arr.length === 0) {
+        wrap.innerHTML = `<div class="table-empty">
+            <div class="big">🪑</div>
+            <div class="title">아직 배치된 사람이 없어요</div>
+            <div class="desc">참석 탭에서 <b>참여</b>로 투표하면 자리에 자동으로 나타나요.</div>
+        </div>`;
+        return;
+    }
+
+    const per     = seatsData.seatsPerTable || 4;
+    const tables  = Math.ceil(arr.length / per);
+    const myName  = (seatsData.me.name || '').trim();
+
+    const chair = (name) => {
+        if (!name) {
+            return `<div class="chair static"><div class="chair-names"><span class="empty-slot">빈 자리</span></div></div>`;
+        }
+        const mine = myName && name === myName;
+        return `<div class="chair static${mine ? ' mine' : ''}">
+            ${mine ? '<span class="chair-mine-badge">나</span>' : ''}
+            <div class="chair-names">
+                <span class="name-pill${mine ? ' mine' : ''}" style="background:${nameColor(name)}">${esc(name)}</span>
+            </div>
+        </div>`;
+    };
+
+    let html = '';
+    for (let t = 0; t < tables; t++) {
+        const s0 = arr[t * per + 0];
+        const s1 = arr[t * per + 1];
+        const s2 = arr[t * per + 2];
+        const s3 = arr[t * per + 3];
+        html += `<div class="table-unit">
+            <div class="table-grid">
+                ${chair(s0)}
+                <div class="table-surface">TABLE ${t + 1}</div>
+                ${chair(s1)}
+                ${chair(s2)}
+                ${chair(s3)}
+            </div>
+        </div>`;
+    }
+    wrap.innerHTML = html;
+}
+
+/* ── 이름(닉네임) 설정 모달 ──────────────────────────────────── */
+function openNameModal() {
+    const modal = document.getElementById('nameModal');
+    const input = document.getElementById('nameInput');
+    input.value = seatsData.me.name || '';
+    modal.classList.add('show');
+    setTimeout(() => input.focus(), 50);
+}
+function closeNameModal() {
+    document.getElementById('nameModal').classList.remove('show');
+}
+async function saveName() {
+    const input = document.getElementById('nameInput');
+    const name  = input.value.trim();
+    if (!name) { showToast('이름을 입력해주세요.'); input.focus(); return; }
+    try {
+        const res  = await fetch(`${API}?action=setName&name=${encodeURIComponent(name)}&_t=${Date.now()}`);
+        const data = await res.json();
+        if (!data.success) {
+            if (data.code === 'dup') { alert(data.error); input.select(); }
+            else showToast(data.error || '저장 실패');
+            return;
+        }
+        showToast(`이름 저장: ${name}`);
+        closeNameModal();
+        await fetchSeats(true);
+    } catch (e) { showToast('서버 연결 실패'); }
+}
+
+/* ── 가위바위보 기록 게시판 ──────────────────────────────────── */
+function fmtRelative(ms) {
+    const d = Math.max(0, Date.now() - ms);
+    if (d < 45_000)     return '방금';
+    if (d < 3_600_000)  return `${Math.floor(d / 60_000)}분 전`;
+    if (d < 86_400_000) return `${Math.floor(d / 3_600_000)}시간 전`;
+    const dt = new Date(ms);
+    return `${dt.getMonth() + 1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+}
+
+function renderRpsBoard() {
+    const list    = document.getElementById('rpsBoardList');
+    const countEl = document.getElementById('rpsBoardCount');
+    const hist    = seatsData.rpsHistory || [];
+    countEl.textContent = `${hist.length}건`;
+
+    if (hist.length === 0) {
+        list.innerHTML = '<div class="rps-board-empty">아직 기록이 없어요.</div>';
+        return;
+    }
+
+    list.innerHTML = hist.map(h => {
+        const wColor = nameColor(h.winnerName);
+        const lColor = nameColor(h.loserName);
+        const wPick  = h.winnerIp === h.challengerIp ? h.challengerPick : h.opponentPick;
+        const lPick  = h.loserIp  === h.challengerIp ? h.challengerPick : h.opponentPick;
+        return `<div class="rps-board-row">
+            <div class="rps-board-time">${esc(fmtRelative(h.at))}</div>
+            <div class="rps-board-seat">권한 도전</div>
+            <div class="rps-board-result">
+                <span class="rps-board-chip win" style="background:${wColor}">
+                    <span class="emoji">${RPS_EMOJI[wPick] || '?'}</span>${esc(h.winnerName)}
+                </span>
+                <span class="rps-board-tag win">WIN</span>
+                <span class="rps-board-vs">vs</span>
+                <span class="rps-board-chip lose" style="background:${lColor}">
+                    <span class="emoji">${RPS_EMOJI[lPick] || '?'}</span>${esc(h.loserName)}
+                </span>
+                <span class="rps-board-tag lose">LOSE</span>
+                <span class="rps-board-trophy">🏆</span>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+/* ── 가위바위보 모달 ─────────────────────────────────────────── */
+function pendingRemain(ch) {
+    return fmtCountdown(ch.createdAt + (seatsData.pendingMs || 600000) - serverNow());
+}
+
+function renderRpsModal() {
+    const modal   = document.getElementById('rpsModal');
+    const titleEl = document.getElementById('rpsTitle');
+    const bodyEl  = document.getElementById('rpsBody');
+
+    const ch   = seatsData.challenge;
+    const myIp = seatsData.me.ip;
+    if (!ch) { modal.classList.remove('show'); return; }
+
+    const iAmChallenger = ch.challengerIp === myIp;
+    const iAmHolder     = ch.holderIp === myIp;
+    if (!iAmChallenger && !iAmHolder) { modal.classList.remove('show'); return; }
+
+    const terminal = ['completed', 'timeout', 'declined', 'cancelled', 'expired'];
+    if (terminal.includes(ch.status) && rpsAcked.has(ch.id)) { modal.classList.remove('show'); return; }
+
+    const otherIp   = iAmChallenger ? ch.holderIp : ch.challengerIp;
+    const otherName = seatsData.users[otherIp]?.name || '?';
+    const myName    = seatsData.users[myIp]?.name || '나';
+
+    if (ch.status === 'pending') {
+        const remain = pendingRemain(ch);
+        if (iAmHolder) {
+            titleEl.textContent = '✊ 권한 도전 받음';
+            bodyEl.innerHTML = `
+                <p><b>${esc(otherName)}</b>님이 재배치 권한 가위바위보를 신청했어요!</p>
+                <p class="rps-status">⏳ <strong>${remain}</strong> 안에 수락하지 않으면 권한이 ${esc(otherName)}님에게 넘어가요.</p>
+                <div class="seat-modal-actions">
+                    <button class="seat-modal-btn primary" data-rps="accept" data-id="${ch.id}">수락하고 가위바위보</button>
+                </div>`;
+        } else {
+            titleEl.textContent = '⏳ 응답 대기 중';
+            bodyEl.innerHTML = `
+                <p><b>${esc(otherName)}</b>님의 수락을 기다리는 중...</p>
+                <p class="rps-status">⏳ <strong>${remain}</strong> 후에도 응답이 없으면 내가 권한을 가져와요.</p>
+                <div class="seat-modal-actions">
+                    <button class="seat-modal-btn danger" data-rps="cancel" data-id="${ch.id}">신청 취소</button>
+                </div>`;
+        }
+    } else if (ch.status === 'picking') {
+        const myPick = (ch.picks || {})[myIp];
+        if (!myPick) {
+            titleEl.textContent = '✊ ✋ ✌️ 카드 선택';
+            bodyEl.innerHTML = `
+                <p>vs <b>${esc(otherName)}</b> — 재배치 권한 걸기</p>
+                ${ch.lastDraw ? '<p class="rps-status">🤝 <strong>방금 비겼어요!</strong> 다시 내세요.</p>' : ''}
+                <div class="rps-cards">
+                    <button class="rps-card" data-rps="pick" data-id="${ch.id}" data-pick="rock"><span class="emoji">✊</span><span class="label">바위</span></button>
+                    <button class="rps-card" data-rps="pick" data-id="${ch.id}" data-pick="paper"><span class="emoji">✋</span><span class="label">보</span></button>
+                    <button class="rps-card" data-rps="pick" data-id="${ch.id}" data-pick="scissors"><span class="emoji">✌️</span><span class="label">가위</span></button>
+                </div>`;
+        } else {
+            titleEl.textContent = '⏳ 상대를 기다리는 중';
+            bodyEl.innerHTML = `
+                <p>vs <b>${esc(otherName)}</b></p>
+                <div class="rps-vs">
+                    <div class="rps-player"><div class="name">${esc(myName)}</div><div class="pick">${RPS_EMOJI[myPick] || '?'}</div></div>
+                    <div class="rps-vs-sep">VS</div>
+                    <div class="rps-player"><div class="name">${esc(otherName)}</div><div class="pick hidden">❓</div></div>
+                </div>
+                <p class="rps-status">상대가 카드를 내는 중…</p>`;
+        }
+    } else if (ch.status === 'completed') {
+        const iWon   = ch.winnerIp === myIp;
+        const myPick = iAmChallenger ? ch.finalChallengerPick : ch.finalHolderPick;
+        const otPick = iAmChallenger ? ch.finalHolderPick     : ch.finalChallengerPick;
+        titleEl.textContent = iWon ? '🎉 승리!' : '😭 패배';
+        bodyEl.innerHTML = `
+            <div class="rps-vs">
+                <div class="rps-player ${iWon ? 'winner' : 'loser'}">
+                    <div class="name">${esc(myName)}</div><div class="pick">${RPS_EMOJI[myPick] || '?'}</div>
+                </div>
+                <div class="rps-vs-sep">VS</div>
+                <div class="rps-player ${iWon ? 'loser' : 'winner'}">
+                    <div class="name">${esc(otherName)}</div><div class="pick">${RPS_EMOJI[otPick] || '?'}</div>
+                </div>
+            </div>
+            <p class="rps-status">${iWon
+                ? '<strong>재배치 권한을 가져왔어요!</strong> 이제 좌석을 섞을 수 있어요.'
+                : '아쉽지만 권한을 지키지 못했어요.'}</p>
+            <div class="seat-modal-actions">
+                <button class="seat-modal-btn primary" data-rps="ack" data-id="${ch.id}">확인</button>
+            </div>`;
+    } else {
+        // timeout / declined / cancelled / expired
+        let msg;
+        if (ch.status === 'timeout') {
+            msg = iAmChallenger
+                ? '⏰ 10분간 응답이 없어 <strong>권한을 가져왔어요!</strong>'
+                : '⏰ 응답하지 않아 권한을 빼앗겼어요.';
+        } else if (ch.status === 'cancelled') {
+            msg = '도전이 취소되었어요.';
+        } else if (ch.status === 'declined') {
+            msg = '도전이 거절되었어요.';
+        } else {
+            msg = '응답이 없어 도전이 만료됐어요.';
+        }
+        titleEl.textContent = '권한 도전 종료';
+        bodyEl.innerHTML = `
+            <p class="rps-status">${msg}</p>
+            <div class="seat-modal-actions">
+                <button class="seat-modal-btn primary" data-rps="ack" data-id="${ch.id}">확인</button>
+            </div>`;
+    }
+
+    modal.classList.add('show');
+}
+
+async function respondReshuffle(id) {
+    try {
+        const res = await fetch(`${API}?action=respondReshuffle&id=${encodeURIComponent(id)}&_t=${Date.now()}`);
+        const d = await res.json();
+        if (!d.success) showToast(d.error || '수락 실패');
+        await fetchSeats(true);
+    } catch (e) { showToast('서버 연결 실패'); }
+}
+async function cancelReshuffle(id) {
+    try {
+        const res = await fetch(`${API}?action=cancelReshuffle&id=${encodeURIComponent(id)}&_t=${Date.now()}`);
+        const d = await res.json();
+        if (!d.success) showToast(d.error || '취소 실패');
+        await fetchSeats(true);
+    } catch (e) { showToast('서버 연결 실패'); }
+}
+async function pickReshuffle(id, pick) {
+    try {
+        const res = await fetch(`${API}?action=pickReshuffle&id=${encodeURIComponent(id)}&pick=${encodeURIComponent(pick)}&_t=${Date.now()}`);
+        const d = await res.json();
+        if (!d.success) showToast(d.error || '카드 제출 실패');
+        await fetchSeats(true);
+    } catch (e) { showToast('서버 연결 실패'); }
+}
+
+document.getElementById('rpsModal').addEventListener('click', async e => {
+    const btn = e.target.closest('[data-rps]');
+    if (!btn) return;
+    const act = btn.dataset.rps;
+    const id  = btn.dataset.id;
+    if (act === 'accept')      await respondReshuffle(id);
+    else if (act === 'cancel') await cancelReshuffle(id);
+    else if (act === 'pick')   await pickReshuffle(id, btn.dataset.pick);
+    else if (act === 'ack')    { if (id) rpsAcked.add(id); renderRpsModal(); }
+});
+
+
+/* ══════════════════════════════════════════════════════════════
+   대나무숲 탭 (익명 게시판)
+══════════════════════════════════════════════════════════════ */
+let bambooPosts  = [];
+let postEditId   = null;   // 현재 수정 중인 글 id
+let composeImages = [];    // 작성 중 첨부한 이미지 [{ url, name }]
+
+// 작성자 식별 토큰: 브라우저별로 한 번 생성해 localStorage에 보관한다.
+// 이 토큰을 가진 사람만 자기 글을 수정·삭제할 수 있다(서버에 저장되지만 외부엔 노출 안 함).
+// LAN(http)은 보안 컨텍스트가 아니라 crypto.randomUUID를 못 쓰므로 getRandomValues로 생성.
+const BAMBOO_TOKEN = (function () {
+    const KEY = 'bamboo_author_token';
+    let t = '';
+    try { t = localStorage.getItem(KEY) || ''; } catch (e) {}
+    if (!t) {
+        try {
+            const a = new Uint8Array(16);
+            crypto.getRandomValues(a);
+            t = Array.from(a, b => b.toString(16).padStart(2, '0')).join('');
+        } catch (e) {
+            t = 'tok-' + Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+        }
+        try { localStorage.setItem(KEY, t); } catch (e) {}
+    }
+    return t;
+})();
+
+async function fetchPosts(silent = false) {
+    try {
+        const res  = await fetch(`${API}?action=getPosts&token=${encodeURIComponent(BAMBOO_TOKEN)}&_t=${Date.now()}`);
+        const data = await res.json();
+        if (data.success) {
+            bambooPosts = data.posts || [];
+            renderPosts();
+        }
+    } catch (e) {
+        if (!silent) console.error('fetchPosts:', e);
+    }
+}
+
+function renderPosts() {
+    const wrap = document.getElementById('postList');
+
+    // 재렌더 전: 입력 중이던 댓글 텍스트와 포커스/커서를 보존
+    // (다른 사람의 실시간 갱신·좋아요 등으로 목록이 다시 그려져도 날아가지 않도록)
+    const drafts = {};
+    let focusId = null, selStart = 0, selEnd = 0;
+    wrap.querySelectorAll('.comment-input').forEach(inp => {
+        if (inp.value) drafts[inp.dataset.id] = inp.value;
+        if (inp === document.activeElement) {
+            focusId  = inp.dataset.id;
+            selStart = inp.selectionStart;
+            selEnd   = inp.selectionEnd;
+        }
+    });
+
+    if (bambooPosts.length === 0) {
+        wrap.innerHTML = `
+            <div class="empty-state">
+                <div class="big">🎋</div>
+                <div class="title">아직 글이 없어요</div>
+                <div class="desc">대나무숲의 첫 글을 남겨보세요!</div>
+            </div>`;
+        return;
+    }
+    wrap.innerHTML = bambooPosts.map(buildPostCardHtml).join('');
+
+    // 재렌더 후: 보존해둔 입력 텍스트·포커스 복원
+    for (const id in drafts) {
+        const inp = wrap.querySelector(`.comment-input[data-id="${id}"]`);
+        if (inp) inp.value = drafts[id];
+    }
+    if (focusId != null) {
+        const inp = wrap.querySelector(`.comment-input[data-id="${focusId}"]`);
+        if (inp) { inp.focus(); try { inp.setSelectionRange(selStart, selEnd); } catch (e) {} }
+    }
+}
+
+function buildPostCardHtml(p) {
+    const color   = nameColor(p.author);
+    const avatar  = (p.author || '?').trim().charAt(0) || '🎋';
+    const time    = fmtRelative(p.createdAt) + (p.edited ? ' · 수정됨' : '');
+    const mineTag = p.mine ? ' <span class="post-mine-tag">· 내 글</span>' : '';
+    const actions = p.mine ? `
+        <div class="post-actions">
+            <button class="post-act-btn edit" data-act="edit" data-id="${esc(p.id)}">수정</button>
+            <button class="post-act-btn del"  data-act="del"  data-id="${esc(p.id)}">삭제</button>
+        </div>` : '';
+    const likeOn = p.myReaction === 'like'    ? ' on' : '';
+    const disOn  = p.myReaction === 'dislike' ? ' on' : '';
+    const bodyHtml = p.text ? `<div class="post-body">${esc(p.text)}</div>` : '';
+    const imgsHtml = (p.images && p.images.length)
+        ? `<div class="post-images">${p.images.map(u =>
+              `<img class="post-img" src="${esc(u)}" alt="첨부 이미지" loading="lazy" data-full="${esc(u)}">`).join('')}</div>`
+        : '';
+    const comments     = Array.isArray(p.comments) ? p.comments : [];
+    const commentsHtml = comments.map(c => buildCommentHtml(c, p.id)).join('');
+    const countHtml    = comments.length ? `<div class="comment-count">댓글 ${comments.length}</div>` : '';
+    return `<div class="post-card" id="post-${esc(p.id)}">
+        <div class="post-head">
+            <span class="post-avatar" style="background:${color};">${esc(avatar)}</span>
+            <div class="post-author-wrap">
+                <div class="post-author-name">${esc(p.author)}${mineTag}</div>
+                <div class="post-time">${esc(time)}</div>
+            </div>
+            ${actions}
+        </div>
+        ${bodyHtml}
+        ${imgsHtml}
+        <div class="post-react-row">
+            <button class="react-btn like${likeOn}" data-act="like" data-id="${esc(p.id)}">
+                <span class="react-emoji">👍</span><span class="react-num">${p.likes}</span>
+            </button>
+            <button class="react-btn dislike${disOn}" data-act="dislike" data-id="${esc(p.id)}">
+                <span class="react-emoji">👎</span><span class="react-num">${p.dislikes}</span>
+            </button>
+        </div>
+        <div class="post-comments">
+            ${countHtml}
+            <div class="comment-list">${commentsHtml}</div>
+            <div class="comment-form">
+                <input class="comment-input" type="text" maxlength="500"
+                       placeholder="댓글 달기…" data-id="${esc(p.id)}" autocomplete="off">
+                <button class="comment-send" data-act="comment-send" data-id="${esc(p.id)}">등록</button>
+            </div>
+        </div>
+    </div>`;
+}
+
+// 댓글 1개의 HTML. 닉네임은 서버가 IP 기준(게시글별)으로 고정해 내려준다.
+function buildCommentHtml(c, postId) {
+    const color  = nameColor(c.nick);
+    const avatar = (c.nick || '?').trim().charAt(0) || '🎋';
+    const tag    = c.isAuthor ? '<span class="comment-author-tag">글쓴이</span>' : '';
+    const del    = c.mine
+        ? `<button class="comment-del" data-act="comment-del" data-pid="${esc(postId)}" data-cid="${esc(c.id)}">삭제</button>`
+        : '';
+    return `<div class="comment-item">
+        <span class="comment-dot" style="background:${color};">${esc(avatar)}</span>
+        <div class="comment-main">
+            <div class="comment-head">
+                <span class="comment-nick">${esc(c.nick)}</span>
+                ${tag}
+                <span class="comment-time">${esc(fmtRelative(c.createdAt))}</span>
+                ${del}
+            </div>
+            <div class="comment-body">${esc(c.text)}</div>
+        </div>
+    </div>`;
+}
+
+// 이벤트 위임 — postList에 한 번만 등록 (내용은 매번 새로 그려지지만 부모는 유지)
+document.getElementById('postList').addEventListener('click', e => {
+    const img = e.target.closest('.post-img');
+    if (img) { openLightbox(img.dataset.full || img.src); return; }
+    const btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    const { act, id } = btn.dataset;
+    if      (act === 'edit')         openPostEditModal(id);
+    else if (act === 'del')          deletePost(id);
+    else if (act === 'like')         reactPost(id, 'like');
+    else if (act === 'dislike')      reactPost(id, 'dislike');
+    else if (act === 'comment-send') addComment(id);
+    else if (act === 'comment-del')  deleteComment(btn.dataset.pid, btn.dataset.cid);
+});
+
+// 댓글 입력창에서 Enter로 등록 (이벤트 위임 — 카드가 매번 새로 그려져도 동작)
+document.getElementById('postList').addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const inp = e.target.closest('.comment-input');
+    if (!inp) return;
+    e.preventDefault();
+    addComment(inp.dataset.id);
+});
+
+/* ── 이미지 첨부 ─────────────────────────────────────────────── */
+const IMG_MIME_EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/jpg': 'jpg', 'image/gif': 'gif', 'image/webp': 'webp' };
+const MAX_IMAGES = 6;
+
+function extFromMime(m) { return IMG_MIME_EXT[m] || ''; }
+
+// 이미지 1장을 서버에 업로드 → { url, name } 반환(실패 시 throw)
+async function uploadImageFile(file) {
+    const ext = extFromMime(file.type);
+    if (!ext) throw new Error('이미지 파일만 첨부할 수 있어요. (png/jpg/gif/webp)');
+    if (file.size > 10 * 1024 * 1024) throw new Error('이미지가 너무 커요. (최대 10MB)');
+    const url  = `${API}?action=uploadImage&ext=${ext}&_t=${Date.now()}`;
+    const res  = await fetch(url, {
+        method:  'POST',
+        headers: { 'Content-Type': file.type || 'application/octet-stream' },
+        body:    file,
+    });
+    const data = await res.json();
+    if (!data.success) throw new Error(data.error || '이미지 업로드 실패');
+    return { url: data.url, name: data.name };
+}
+
+// 파일 목록을 받아 순차 업로드 후 작성 첨부 목록에 추가
+async function addComposeFiles(fileList) {
+    const files = Array.from(fileList || []).filter(f => f && f.type && f.type.startsWith('image/'));
+    if (!files.length) return;
+    const attachBtn = document.getElementById('bambooAttachBtn');
+    attachBtn.disabled = true;
+    try {
+        for (const f of files) {
+            if (composeImages.length >= MAX_IMAGES) { showToast(`이미지는 최대 ${MAX_IMAGES}장까지 첨부할 수 있어요.`); break; }
+            try {
+                const r = await uploadImageFile(f);
+                composeImages.push(r);
+                renderComposePreviews();
+            } catch (e) {
+                showToast(e.message || '이미지 업로드 실패');
+            }
+        }
+    } finally {
+        attachBtn.disabled = false;
+    }
+}
+
+function renderComposePreviews() {
+    const wrap = document.getElementById('bambooPreview');
+    wrap.innerHTML = composeImages.map(a => `
+        <div class="attach-thumb">
+            <img src="${esc(a.url)}" alt="첨부 이미지">
+            <button class="attach-remove" type="button" data-url="${esc(a.url)}" title="삭제">×</button>
+        </div>`).join('');
+}
+
+// 미리보기 × 버튼(이벤트 위임)
+document.getElementById('bambooPreview').addEventListener('click', e => {
+    const btn = e.target.closest('.attach-remove');
+    if (!btn) return;
+    composeImages = composeImages.filter(a => a.url !== btn.dataset.url);
+    renderComposePreviews();
+});
+
+/* ── 이미지 라이트박스 ───────────────────────────────────────── */
+function openLightbox(src) {
+    document.getElementById('lightboxImg').src = src;
+    document.getElementById('lightbox').classList.add('show');
+}
+function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('show');
+    document.getElementById('lightboxImg').src = '';
+}
+
+async function addPost() {
+    const input = document.getElementById('bambooInput');
+    const text  = input.value.trim();
+    if (!text && composeImages.length === 0) { showToast('내용이나 이미지를 입력해주세요.'); input.focus(); return; }
+
+    const btn = document.getElementById('addPostBtn');
+    btn.disabled = true;
+    try {
+        const imagesParam = encodeURIComponent(JSON.stringify(composeImages.map(a => a.url)));
+        const url  = `${API}?action=addPost&text=${encodeURIComponent(text)}&images=${imagesParam}&token=${encodeURIComponent(BAMBOO_TOKEN)}&_t=${Date.now()}`;
+        const res  = await fetch(url);
+        const data = await res.json();
+        if (data.success) {
+            input.value = '';
+            composeImages = [];
+            renderComposePreviews();
+            showToast(`🎋 "${data.post.author}"(으)로 글이 등록됐어요`);
+            await fetchPosts(true);
+        } else {
+            showToast(data.error || '등록 실패');
+        }
+    } catch (e) {
+        showToast('서버 연결에 실패했습니다.');
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+/* ── 글 수정 ─────────────────────────────────────────────────── */
+function openPostEditModal(id) {
+    const p = bambooPosts.find(x => x.id === id);
+    if (!p) return;
+    postEditId = id;
+    const input = document.getElementById('postEditInput');
+    input.value = p.text || '';
+    // 첨부 이미지는 읽기 전용으로 표시(본문만 수정). 이미지를 바꾸려면 글을 지우고 다시 올려요.
+    const imgWrap = document.getElementById('postEditImages');
+    imgWrap.innerHTML = (p.images && p.images.length)
+        ? p.images.map(u => `<img src="${esc(u)}" alt="첨부 이미지">`).join('')
+        : '';
+    document.getElementById('postEditModal').classList.add('show');
+    setTimeout(() => input.focus(), 50);
+}
+function closePostEditModal() {
+    document.getElementById('postEditModal').classList.remove('show');
+    postEditId = null;
+}
+async function savePostEdit() {
+    if (!postEditId) return;
+    const input = document.getElementById('postEditInput');
+    const text  = input.value.trim();
+    if (!text) { showToast('내용을 입력해주세요.'); input.focus(); return; }
+    try {
+        const url  = `${API}?action=editPost&id=${encodeURIComponent(postEditId)}&text=${encodeURIComponent(text)}&token=${encodeURIComponent(BAMBOO_TOKEN)}&_t=${Date.now()}`;
+        const res  = await fetch(url);
+        const data = await res.json();
+        if (data.success) {
+            showToast('글이 수정됐어요');
+            closePostEditModal();
+            await fetchPosts(true);
+        } else {
+            showToast(data.error || '수정 실패');
+        }
+    } catch (e) { showToast('서버 연결에 실패했습니다.'); }
+}
+
+/* ── 글 삭제 ─────────────────────────────────────────────────── */
+async function deletePost(id) {
+    if (!confirm('이 글을 삭제할까요? 되돌릴 수 없어요.')) return;
+    try {
+        const url  = `${API}?action=deletePost&id=${encodeURIComponent(id)}&token=${encodeURIComponent(BAMBOO_TOKEN)}&_t=${Date.now()}`;
+        const res  = await fetch(url);
+        const data = await res.json();
+        if (data.success) {
+            showToast('글이 삭제됐어요');
+            await fetchPosts(true);
+        } else {
+            showToast(data.error || '삭제 실패');
+        }
+    } catch (e) { showToast('서버 연결에 실패했습니다.'); }
+}
+
+/* ── 좋아요 / 싫어요 (IP당 1회 · 재클릭 취소 · 전환) ──────────── */
+async function reactPost(id, reaction) {
+    const p = bambooPosts.find(x => x.id === id);
+    if (!p) return;
+    // 낙관적 토글: 서버와 동일 규칙(같은 버튼 재클릭=취소, 반대 버튼=전환)
+    const cur = p.myReaction;
+    if (cur === reaction) {
+        p.myReaction = null;
+        if (reaction === 'like') p.likes--; else p.dislikes--;
+    } else {
+        if (cur === 'like') p.likes--; else if (cur === 'dislike') p.dislikes--;
+        p.myReaction = reaction;
+        if (reaction === 'like') p.likes++; else p.dislikes++;
+    }
+    renderPosts();
+    try {
+        const url  = `${API}?action=reactPost&id=${encodeURIComponent(id)}&reaction=${encodeURIComponent(reaction)}&_t=${Date.now()}`;
+        const res  = await fetch(url);
+        const data = await res.json();
+        if (data.success && data.post) {
+            const i = bambooPosts.findIndex(x => x.id === id);
+            if (i >= 0) {
+                bambooPosts[i].likes      = data.post.likes;
+                bambooPosts[i].dislikes   = data.post.dislikes;
+                bambooPosts[i].myReaction = data.post.myReaction;
+                renderPosts();
+            }
+        } else if (!data.success) {
+            showToast(data.error || '반응 실패');
+            await fetchPosts(true);
+        }
+    } catch (e) {
+        showToast('서버 연결에 실패했습니다.');
+        await fetchPosts(true);
+    }
+}
+
+/* ── 댓글 작성 / 삭제 ─────────────────────────────────────────── */
+// 서버가 돌려준 최신 글 1개를 로컬 목록에 반영하고 다시 그린다(전체 재요청 없이).
+function applyPostUpdate(post) {
+    const i = bambooPosts.findIndex(x => x.id === post.id);
+    if (i >= 0) bambooPosts[i] = post;
+    renderPosts();
+}
+
+async function addComment(postId) {
+    const wrap  = document.getElementById('postList');
+    const input = wrap.querySelector(`.comment-input[data-id="${postId}"]`);
+    if (!input) return;
+    const text = input.value.trim();
+    if (!text) { input.focus(); return; }
+
+    const sendBtn = wrap.querySelector(`.comment-send[data-id="${postId}"]`);
+    if (sendBtn) sendBtn.disabled = true;
+    try {
+        const url  = `${API}?action=addComment&id=${encodeURIComponent(postId)}&text=${encodeURIComponent(text)}&token=${encodeURIComponent(BAMBOO_TOKEN)}&_t=${Date.now()}`;
+        const res  = await fetch(url);
+        const data = await res.json();
+        if (data.success && data.post) {
+            input.value = '';              // 비운 뒤 다시 그리면 빈 입력창에 포커스가 유지됨
+            applyPostUpdate(data.post);
+        } else {
+            showToast(data.error || '댓글 등록에 실패했어요.');
+            if (sendBtn) sendBtn.disabled = false;
+        }
+    } catch (e) {
+        showToast('서버 연결에 실패했습니다.');
+        if (sendBtn) sendBtn.disabled = false;
+    }
+}
+
+async function deleteComment(postId, commentId) {
+    if (!postId || !commentId) return;
+    if (!confirm('이 댓글을 삭제할까요?')) return;
+    try {
+        const url  = `${API}?action=deleteComment&id=${encodeURIComponent(postId)}&commentId=${encodeURIComponent(commentId)}&token=${encodeURIComponent(BAMBOO_TOKEN)}&_t=${Date.now()}`;
+        const res  = await fetch(url);
+        const data = await res.json();
+        if (data.success && data.post) {
+            showToast('댓글이 삭제됐어요');
+            applyPostUpdate(data.post);
+        } else {
+            showToast(data.error || '댓글 삭제에 실패했어요.');
+        }
+    } catch (e) { showToast('서버 연결에 실패했습니다.'); }
+}
+
 /* ──────────────────────────────────────────────────────────────
    이벤트 바인딩 & 초기화
 ────────────────────────────────────────────────────────────── */
@@ -782,13 +2705,118 @@ document.getElementById('menuInput').addEventListener('keydown', e => {
     if (e.key === 'Enter') addMenu();
 });
 
+document.getElementById('editNameBtn').addEventListener('click', openNameModal);
+document.getElementById('nameSaveBtn').addEventListener('click', saveName);
+document.getElementById('nameCancelBtn').addEventListener('click', closeNameModal);
+document.getElementById('nameInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') saveName();
+    if (e.key === 'Escape') closeNameModal();
+});
+document.getElementById('nameModal').addEventListener('click', e => {
+    if (e.target.id === 'nameModal') closeNameModal();
+});
+
+// 대나무숲: 글쓰기 / 수정 모달
+document.getElementById('addPostBtn').addEventListener('click', addPost);
+document.getElementById('bambooInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); addPost(); }
+});
+document.getElementById('postEditSaveBtn').addEventListener('click', savePostEdit);
+document.getElementById('postEditCancelBtn').addEventListener('click', closePostEditModal);
+document.getElementById('postEditModal').addEventListener('click', e => {
+    if (e.target.id === 'postEditModal') closePostEditModal();
+});
+document.getElementById('postEditInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); savePostEdit(); }
+    if (e.key === 'Escape') closePostEditModal();
+});
+
+// 대나무숲: 이미지 첨부 — 버튼 / 파일 선택
+const bambooAttachBtn = document.getElementById('bambooAttachBtn');
+const bambooFileInput = document.getElementById('bambooFileInput');
+bambooAttachBtn.addEventListener('click', () => bambooFileInput.click());
+bambooFileInput.addEventListener('change', () => {
+    addComposeFiles(bambooFileInput.files);
+    bambooFileInput.value = '';   // 같은 파일 다시 선택할 수 있도록 초기화
+});
+
+// 붙여넣기(Ctrl+V) — 클립보드 이미지(스크린샷) 첨부
+document.getElementById('bambooInput').addEventListener('paste', e => {
+    const items = (e.clipboardData && e.clipboardData.items) || [];
+    const files = [];
+    for (const it of items) {
+        if (it.kind === 'file' && it.type.startsWith('image/')) {
+            const f = it.getAsFile();
+            if (f) files.push(f);
+        }
+    }
+    if (files.length) { e.preventDefault(); addComposeFiles(files); }
+});
+
+// 드래그&드롭 — 작성 카드 전체가 드롭존
+const bambooWriteCard = document.getElementById('bambooWriteCard');
+let bambooDragDepth = 0;
+function dragHasFiles(e) { return e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files'); }
+bambooWriteCard.addEventListener('dragenter', e => {
+    if (!dragHasFiles(e)) return;
+    e.preventDefault(); bambooDragDepth++; bambooWriteCard.classList.add('dragover');
+});
+bambooWriteCard.addEventListener('dragover', e => {
+    if (!dragHasFiles(e)) return;
+    e.preventDefault(); e.dataTransfer.dropEffect = 'copy';
+});
+bambooWriteCard.addEventListener('dragleave', () => {
+    bambooDragDepth = Math.max(0, bambooDragDepth - 1);
+    if (bambooDragDepth === 0) bambooWriteCard.classList.remove('dragover');
+});
+bambooWriteCard.addEventListener('drop', e => {
+    e.preventDefault();
+    bambooDragDepth = 0;
+    bambooWriteCard.classList.remove('dragover');
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        addComposeFiles(e.dataTransfer.files);
+    }
+});
+// 카드 밖에 떨어뜨려도 브라우저가 이미지를 열어버리지 않도록 방지
+window.addEventListener('dragover', e => { if (dragHasFiles(e)) e.preventDefault(); });
+window.addEventListener('drop',     e => { if (dragHasFiles(e)) e.preventDefault(); });
+
+// 라이트박스 닫기
+document.getElementById('lightbox').addEventListener('click', closeLightbox);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+function openRulesModal()  { document.getElementById('rulesModal').classList.add('show'); }
+function closeRulesModal() { document.getElementById('rulesModal').classList.remove('show'); }
+document.getElementById('rulesBtn').addEventListener('click', openRulesModal);
+document.getElementById('rulesCloseBtn').addEventListener('click', closeRulesModal);
+document.getElementById('rulesModal').addEventListener('click', e => {
+    if (e.target.id === 'rulesModal') closeRulesModal();
+});
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeRulesModal();
+});
+
 fetchAttendance();
+syncServerTime();
+tickClock();
+
+// 자리 데이터는 탭을 아직 안 눌렀어도 미리 받아두기
+// (서버 알림 토스트 · 도전 수신 팝업이 즉시 뜨려면 필요)
+seatsLoaded = true;
+fetchSeats(true);
 if (CONFIG.refreshInterval > 0) {
     setInterval(() => {
         fetchAttendance(true);
-        if (menuLoaded) fetchMenus(true);
+        if (menuLoaded)   fetchMenus(true);
+        if (seatsLoaded)  fetchSeats(true);
+        if (bambooLoaded) fetchPosts(true);
     }, CONFIG.refreshInterval);
 }
+
+// 자리 탭이 열린 동안엔 3초마다 상태 재조회 (SSE 실패 시 백업 경로)
+setInterval(() => {
+    if (currentTab === 'seats' && seatsLoaded) fetchSeats(true);
+}, 3000);
 
 /* ──────────────────────────────────────────────────────────────
    실시간 업데이트 (SSE)
@@ -803,9 +2831,18 @@ if (CONFIG.refreshInterval > 0) {
             try { type = (JSON.parse(ev.data) || {}).type || ''; } catch (e) {}
             if (type === 'menu') {
                 if (menuLoaded) fetchMenus(true);
+            } else if (type === 'seats') {
+                if (seatsLoaded) fetchSeats(true);
+            } else if (type === 'bamboo') {
+                if (bambooLoaded) fetchPosts(true);
+            } else if (type === 'event') {
+                fetchEvent();
             } else {
+                fetchEvent();
                 fetchAttendance(true);
-                if (menuLoaded) fetchMenus(true);
+                if (menuLoaded)   fetchMenus(true);
+                if (seatsLoaded)  fetchSeats(true);
+                if (bambooLoaded) fetchPosts(true);
             }
         });
         es.onerror = () => {
