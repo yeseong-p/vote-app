@@ -1,0 +1,72 @@
+{
+  "users": {
+    "10.0.0.1": {
+      "name": "admin",
+      "color": "hsl(266, 72%, 52%)"
+    },
+    "10.0.0.2": {
+      "name": "홍길동",
+      "color": "hsl(144, 72%, 52%)"
+    },
+    "10.0.0.3": {
+      "name": "김철수",
+      "color": "hsl(98, 72%, 52%)"
+    }
+  },
+  "arrangement": [
+    "홍길동",
+    "김철수",
+    "이영희",
+    "박민수"
+  ],
+  "holderIp": "10.0.0.2",
+  "lastReshuffleByIp": "10.0.0.2",
+  "lastReshuffleAt": 1780635178348,
+  "challenge": {
+    "id": "1",
+    "challengerIp": "10.0.0.2",
+    "holderIp": "10.0.0.1",
+    "status": "completed",
+    "picks": {
+      "10.0.0.1": "rock",
+      "10.0.0.2": "paper"
+    },
+    "lastDraw": null,
+    "winnerIp": "10.0.0.2",
+    "loserIp": "10.0.0.1",
+    "createdAt": 1780635172370,
+    "acceptedAt": 1780635174124,
+    "completedAt": 1780635176122,
+    "finalChallengerPick": "paper",
+    "finalHolderPick": "rock"
+  },
+  "rpsHistory": [
+    {
+      "id": 1,
+      "at": 1780635176122,
+      "challengerIp": "10.0.0.2",
+      "challengerName": "홍길동",
+      "challengerPick": "paper",
+      "opponentIp": "10.0.0.1",
+      "opponentName": "admin",
+      "opponentPick": "rock",
+      "winnerIp": "10.0.0.2",
+      "winnerName": "홍길동",
+      "loserIp": "10.0.0.1",
+      "loserName": "admin"
+    }
+  ],
+  "messages": [
+    {
+      "id": 1,
+      "text": "admin님이 좌석을 재배치했어요.",
+      "at": 1780635160212
+    },
+    {
+      "id": 2,
+      "text": "홍길동님와 admin님이 재배치 권한을 두고 가위바위보를 하여 홍길동님가 이겼어요.",
+      "at": 1780635176122
+    }
+  ],
+  "lastId": 2
+}
